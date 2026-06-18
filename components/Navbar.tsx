@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { LayoutGrid, ShoppingBag, Users, Briefcase, ScanLine, Bot, BarChart3, Menu, Sun, Moon, LogOut, Building2, UserCircle, Store, PenTool, BookOpen, X, GraduationCap } from 'lucide-react';
+import { LayoutGrid, Briefcase, BarChart3, Menu, Sun, Moon, LogOut, Building2, UserCircle, Store, PenTool, BookOpen, X, GraduationCap, Globe } from 'lucide-react';
 import { ViewState, UserRole } from '../types';
 import Logo from './Logo';
+import { useTranslationStore } from '../store/translationStore';
 
 interface NavbarProps {
   currentView: ViewState;
@@ -14,22 +15,22 @@ interface NavbarProps {
 
 const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggleTheme, userRole, onLogout }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isLangOpen, setIsLangOpen] = useState(false);
+  
+  const { lang, setLang, t } = useTranslationStore();
 
   const showDashboard = !['GUEST'].includes(userRole);
   const showHR = userRole === 'COMPANY';
 
-  // All roles have access to basic features, but dashboards differ
+  // Active items only after removing Services, Market, Scan, and AI Chat
   const allItems = [
-    { id: ViewState.HOME, label: 'Hub', icon: LayoutGrid, show: true, path: '/' },
-    { id: ViewState.SERVICES, label: 'Services', icon: Users, show: true, path: '/services' },
-    { id: ViewState.MARKETPLACE, label: 'Market', icon: ShoppingBag, show: true, path: '/marketplace' },
-    { id: ViewState.JOBS, label: 'Jobs', icon: Briefcase, show: true, path: '/jobs' },
-    { id: ViewState.BLOG, label: 'News', icon: BookOpen, show: true, path: '/news' },
-    { id: ViewState.TRAINING_CATALOG, label: 'Academy', icon: GraduationCap, show: true, path: '/training' },
-    { id: ViewState.SCANNER, label: 'Scan', icon: ScanLine, show: true, path: '/scanner' },
-    { id: ViewState.AI_HUB, label: 'AI Coach', icon: Bot, show: true, path: '/ai-coach' },
-    { id: ViewState.DASHBOARD, label: 'Dashboard', icon: BarChart3, show: showDashboard, path: '/dashboard' },
-    { id: ViewState.HR_SYSTEM, label: 'HR System', icon: Building2, show: showHR, path: '/company/hr' },
+    { id: ViewState.HOME, label: t('common.hub'), icon: LayoutGrid, show: true, path: '/' },
+    { id: ViewState.JOBS, label: t('common.jobs'), icon: Briefcase, show: true, path: '/jobs' },
+    { id: ViewState.BLOG, label: t('common.news'), icon: BookOpen, show: true, path: '/news' },
+    { id: ViewState.TRAINING_CATALOG, label: t('common.academy'), icon: GraduationCap, show: true, path: '/training' },
+    { id: ViewState.FREELANCE, label: t('common.freelance'), icon: PenTool, show: true, path: '/freelance' },
+    { id: ViewState.DASHBOARD, label: t('common.dashboard'), icon: BarChart3, show: showDashboard, path: '/dashboard' },
+    { id: ViewState.HR_SYSTEM, label: t('common.hr_system'), icon: Building2, show: showHR, path: '/company/hr' },
   ];
 
   const getRoleIcon = () => {
@@ -45,12 +46,12 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
 
   const getRoleLabel = () => {
     switch(userRole) {
-      case 'COMPANY': return 'Enterprise';
-      case 'JOB_HUNTER': return 'Job Hunter';
-      case 'SHOP_OWNER': return 'Shop Owner';
-      case 'FREELANCER': return 'Freelancer';
-      case 'BUSINESS_OWNER': return 'Business Owner';
-      default: return 'Guest';
+      case 'COMPANY': return t('common.enterprise');
+      case 'JOB_HUNTER': return t('common.job_hunter');
+      case 'SHOP_OWNER': return t('common.shop_owner');
+      case 'FREELANCER': return t('common.freelancer_role');
+      case 'BUSINESS_OWNER': return t('common.business_owner');
+      default: return t('common.guest');
     }
   };
 
@@ -97,22 +98,61 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
 
         {/* Actions */}
         <div className="flex items-center gap-3">
+           {/* Globe Language Selector */}
+           <div className="relative">
+             <button 
+               onClick={() => setIsLangOpen(!isLangOpen)}
+               className="p-2 rounded-full text-slate-600 dark:text-cyan-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors flex items-center gap-1.5 border border-transparent hover:border-slate-200 dark:hover:border-slate-800"
+               title={lang === 'ar' ? 'تغيير اللغة' : 'Change Language'}
+             >
+               <Globe size={18} />
+               <span className="text-xs font-black hidden lg:inline tracking-wider uppercase">
+                 {lang === 'ar' ? 'العربية' : 'English'}
+               </span>
+             </button>
+             
+             {isLangOpen && (
+               <div className="absolute top-12 end-0 z-50 w-40 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl animate-fade-in text-start">
+                 <button
+                   onClick={() => {
+                     setLang('ar');
+                     setIsLangOpen(false);
+                   }}
+                   className={`w-full px-4 py-2.5 text-sm text-start font-bold hover:bg-slate-50 dark:hover:bg-white/5 transition-colors flex items-center justify-between ${lang === 'ar' ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-700 dark:text-slate-300'}`}
+                 >
+                   <span>العربية</span>
+                   {lang === 'ar' && <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />}
+                 </button>
+                 <button
+                   onClick={() => {
+                     setLang('en');
+                     setIsLangOpen(false);
+                   }}
+                   className={`w-full px-4 py-2.5 text-sm text-start font-bold hover:bg-slate-50 dark:hover:bg-white/5 transition-colors flex items-center justify-between ${lang === 'en' ? 'text-cyan-600 dark:text-cyan-400' : 'text-slate-700 dark:text-slate-300'}`}
+                 >
+                   <span>English</span>
+                   {lang === 'en' && <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />}
+                 </button>
+               </div>
+             )}
+           </div>
+
            <button 
              onClick={toggleTheme}
              className="hidden md:block p-2 rounded-full text-slate-600 dark:text-cyan-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-             title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+             title={lang === 'ar' ? (isDarkMode ? "تبديل إلى الوضع النهاري" : "تبديل إلى الوضع الليلي") : (isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode")}
            >
              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
            </button>
 
            {/* Profile / Logout */}
-           <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800 ml-2">
+           <div className="flex items-center gap-2 pl-2 border-l border-slate-205 dark:border-slate-800 ml-2">
               <div className="hidden md:flex flex-col items-end mr-2">
                  <span className="text-xs font-bold text-slate-900 dark:text-white uppercase">
                    {getRoleLabel()}
                  </span>
-                 <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                   Active
+                 <span className="text-[10px] text-slate-500 dark:text-slate-450 uppercase font-bold tracking-wider">
+                   {t('common.active')}
                  </span>
               </div>
               
@@ -123,7 +163,7 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
               <button 
                 onClick={onLogout}
                 className="hidden md:block p-2 text-slate-400 hover:text-red-500 transition-colors"
-                title="Logout"
+                title={t('common.logout')}
               >
                 <LogOut size={18} />
               </button>
@@ -166,7 +206,7 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
                       }}
                       className={`flex items-center gap-4 p-4 rounded-xl transition-all ${
                           currentView === item.id
-                          ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/30'
+                          ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg'
                           : 'bg-slate-50 dark:bg-slate-800/50 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                   >
@@ -185,7 +225,7 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
                     </div>
                     <div>
                         <p className="text-sm font-bold text-slate-900 dark:text-white">{getRoleLabel()}</p>
-                        <p className="text-xs text-slate-500">Active Session</p>
+                        <p className="text-xs text-slate-500 tracking-wide">{t('common.active_session')}</p>
                     </div>
                 </div>
                 <button 
@@ -193,19 +233,37 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
                     onLogout();
                     setIsMobileMenuOpen(false);
                   }} 
-                  className="p-2 text-red-500 bg-red-50 dark:bg-red-900/10 rounded-lg"
+                  className="p-2 text-red-500 bg-red-50 dark:bg-red-900/10 rounded-lg animate-pulse"
                 >
                     <LogOut size={20} />
                 </button>
              </div>
 
-             <button
-                onClick={toggleTheme}
-                className="w-full py-3 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-             >
-                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-                {isDarkMode ? 'SWITCH TO LIGHT MODE' : 'SWITCH TO DARK MODE'}
-             </button>
+             <div className="flex flex-col gap-3">
+               {/* Language Toggle Mobile */}
+               <div className="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800/70 p-1 rounded-xl">
+                 <button
+                   onClick={() => setLang('ar')}
+                   className={`py-2 text-xs font-black uppercase rounded-lg transition-all ${lang === 'ar' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
+                 >
+                   العربية
+                 </button>
+                 <button
+                   onClick={() => setLang('en')}
+                   className={`py-2 text-xs font-black uppercase rounded-lg transition-all ${lang === 'en' ? 'bg-cyan-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
+                 >
+                   English
+                 </button>
+               </div>
+
+               <button
+                  onClick={toggleTheme}
+                  className="w-full py-3 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors uppercase text-xs tracking-wider"
+               >
+                  {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+                  {isDarkMode ? t('common.switch_light') : t('common.switch_dark')}
+               </button>
+             </div>
           </div>
         </div>
       )}

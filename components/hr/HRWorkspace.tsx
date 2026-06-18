@@ -7,7 +7,8 @@ import { AttendanceLeaveView } from './attendance/AttendanceLeaveView';
 import { PerformanceView } from './performance/PerformanceView';
 import { useHRStore } from '../../store/hrStore';
 import { Employee } from '../../types/hr';
-import { ShieldCheck, Award } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { useTranslationStore } from '../../store/translationStore';
 
 interface HRWorkspaceProps {
   initialSubTab?: HRTab;
@@ -15,6 +16,7 @@ interface HRWorkspaceProps {
 
 export const HRWorkspace: React.FC<HRWorkspaceProps> = ({ initialSubTab = 'applicants' }) => {
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const { lang } = useTranslationStore();
 
   // Read State & Actions from useHRStore
   const {
@@ -57,7 +59,7 @@ export const HRWorkspace: React.FC<HRWorkspaceProps> = ({ initialSubTab = 'appli
   };
 
   return (
-    <div id="hr-workspace-panel" className="pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto min-h-screen text-sans select-none animate-fade-in relative z-10">
+    <div id="hr-workspace-panel" className="pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto min-h-screen text-sans select-none animate-fade-in relative z-10 text-start">
       
       {/* 1. Header Area with Iraqi labor laws disclaimer */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
@@ -65,21 +67,21 @@ export const HRWorkspace: React.FC<HRWorkspaceProps> = ({ initialSubTab = 'appli
           <div className="flex items-center gap-2">
             <span className="text-[9px] bg-cyan-100 text-cyan-850 dark:bg-cyan-950/40 dark:text-cyan-400 px-2.5 py-1 rounded font-black uppercase tracking-widest flex items-center gap-1">
               <ShieldCheck size={11} />
-              UCAN Enterprise Suite
+              {lang === 'ar' ? 'جناح المؤسسة UCAN' : 'UCAN Enterprise Suite'}
             </span>
           </div>
           
           <h2 className="text-3xl md:text-4xl font-black text-slate-905 dark:text-white brand-font uppercase tracking-tight mt-1">
-            Corporate <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-indigo-650 dark:from-cyan-400 dark:to-indigo-400">HR Operations</span>
+            {lang === 'ar' ? 'عمليات الموارد البشرية' : 'Corporate HR Operations'}
           </h2>
           <p className="text-slate-500 text-sm mt-1 max-w-xl font-medium leading-relaxed">
-            Iraqi private sector operational control console. Core ATS pipelines, leave registries, and staff evaluations.
+            {lang === 'ar' ? 'لوحة تحكم عمليات القطاع الخاص العراقي. خطوط أنابيب ATS الأساسية، سجلات الإجازات، وتقييمات الموظفين.' : 'Iraqi private sector operational control console. Core ATS pipelines, leave registries, and staff evaluations.'}
           </p>
         </div>
 
         {/* Small operational disclaimer */}
-        <div className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[10px] text-slate-500 max-w-[280px] leading-normal font-sans text-left md:block hidden">
-          Compliance code: IQ-MOLSA 2026. This portal regulates private employment thresholds according to local Labor Law No. 37.
+        <div className="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[10px] text-slate-500 max-w-[280px] leading-normal font-sans text-start md:block hidden">
+          {lang === 'ar' ? 'كود الامتثال: IQ-MOLSA 2026. هذه البوابة تنظم عتبات التوظيف في القطاع الخاص وفقاً لقانون العمل المحلي رقم 37.' : 'Compliance code: IQ-MOLSA 2026. This portal regulates private employment thresholds according to local Labor Law No. 37.'}
         </div>
       </div>
 

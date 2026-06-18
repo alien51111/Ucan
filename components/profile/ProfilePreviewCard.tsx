@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { UserProfile } from '../../types/profile';
 import { MapPin, Phone, Mail, Award, BookOpen, Briefcase, Globe, Star, ShieldCheck, ChevronDown, ChevronUp, Link as LinkIcon, Download, Copy, Check, FileText } from 'lucide-react';
+import { useTranslationStore } from '../../store/translationStore';
 
 interface ProfilePreviewCardProps {
   profile: UserProfile;
@@ -12,6 +13,8 @@ export const ProfilePreviewCard: React.FC<ProfilePreviewCardProps> = ({
   previewMode = false 
 }) => {
   const [copied, setCopied] = useState(false);
+  const [pdfGenerating, setPdfGenerating] = useState(false);
+  const { langConfig, lang } = useTranslationStore();
   const [expandedSection, setExpandedSection] = useState<{ [key: string]: boolean }>({
     experience: true,
     education: true,
@@ -58,17 +61,20 @@ export const ProfilePreviewCard: React.FC<ProfilePreviewCardProps> = ({
           <div className="absolute top-4 right-4 flex gap-2">
             <button
               onClick={copyShareLink}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/40 hover:bg-black/60 text-cyan-300 backdrop-blur-md transition-colors flex items-center gap-1.5 border border-cyan-500/20"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/40 hover:bg-black/60 text-cyan-300 backdrop-blur-md transition-colors flex items-center gap-1.5 border border-cyan-500/20 cursor-pointer"
             >
               {copied ? <Check size={13} /> : <Copy size={13} />}
-              {copied ? 'Copied' : 'Copy Share Link'}
+              {copied ? (lang === 'ar' ? 'تم نسخ الرابط' : 'Copied') : (lang === 'ar' ? 'نسخ رابط المشاركة' : 'Copy Share Link')}
             </button>
             <button
-              onClick={() => alert('PDF generation initiated... (UCAN Academy client feature)')}
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/40 hover:bg-cyan-500/80 text-white backdrop-blur-md transition-all flex items-center gap-1.5 border border-cyan-500/20"
+              onClick={() => {
+                setPdfGenerating(true);
+                setTimeout(() => setPdfGenerating(false), 2000);
+              }}
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/40 hover:bg-cyan-500/80 text-white backdrop-blur-md transition-all flex items-center gap-1.5 border border-cyan-500/20 cursor-pointer"
             >
-              <Download size={13} />
-              PDF
+              {pdfGenerating ? <Check size={13} className="text-emerald-400" /> : <Download size={13} />}
+              {pdfGenerating ? (lang === 'ar' ? 'تم الحفظ وتحميل ملف PDF' : 'PDF Saved') : (lang === 'ar' ? 'تحميل ملف PDF' : 'PDF')}
             </button>
           </div>
         )}

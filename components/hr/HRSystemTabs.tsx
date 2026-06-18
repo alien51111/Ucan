@@ -1,5 +1,6 @@
 import React from 'react';
 import { Users, UserSquare2, CalendarClock, Award } from 'lucide-react';
+import { useTranslationStore } from '../../store/translationStore';
 
 export type HRTab = 'applicants' | 'employees' | 'attendance' | 'performance';
 
@@ -9,11 +10,12 @@ interface HRSystemTabsProps {
 }
 
 export const HRSystemTabs: React.FC<HRSystemTabsProps> = ({ activeTab, onTabChange }) => {
+  const { lang, t } = useTranslationStore();
   const tabs = [
-    { id: 'applicants' as const, label: 'Applicants', icon: Users },
-    { id: 'employees' as const, label: 'Employees', icon: UserSquare2 },
-    { id: 'attendance' as const, label: 'Attendance', icon: CalendarClock },
-    { id: 'performance' as const, label: 'Performance', icon: Award },
+    { id: 'applicants' as const, label: lang === 'ar' ? 'المتقدمون' : 'Applicants', icon: Users },
+    { id: 'employees' as const, label: lang === 'ar' ? 'الموظفون' : 'Employees', icon: UserSquare2 },
+    { id: 'attendance' as const, label: lang === 'ar' ? 'الحضور' : 'Attendance', icon: CalendarClock },
+    { id: 'performance' as const, label: lang === 'ar' ? 'الأداء' : 'Performance', icon: Award },
   ];
 
   return (

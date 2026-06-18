@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Search, Filter, BookOpen } from 'lucide-react';
 import { mockCourses } from '../../lib/mock-data/courses';
 import CourseCard from './CourseCard';
+import { useTranslationStore } from '../../store/translationStore';
 
 interface CourseCatalogProps {
   onCourseSelect: (id: string) => void;
@@ -13,6 +14,7 @@ const PRICES = ['All', 'Free', 'Paid'];
 const SORTS = ['Most Popular', 'Newest', 'Shortest'];
 
 const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigateToMyLearning }) => {
+  const { t, localize, lang } = useTranslationStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedPrice, setSelectedPrice] = useState<string>('All');
@@ -36,11 +38,15 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
     // Search
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
-      result = result.filter(c => 
-        c.title.toLowerCase().includes(q) || 
-        c.description.toLowerCase().includes(q) ||
-        c.skillTags.some(t => t.toLowerCase().includes(q))
-      );
+      result = result.filter(c => {
+        const titleText = typeof c.title === 'string' ? c.title : (c.title[lang] || c.title['en'] || '');
+        const descText = typeof c.description === 'string' ? c.description : (c.description[lang] || c.description['en'] || '');
+        return (
+          titleText.toLowerCase().includes(q) || 
+          descText.toLowerCase().includes(q) ||
+          c.skillTags.some(t => t.toLowerCase().includes(q))
+        );
+      });
     }
 
     // Sort
@@ -49,7 +55,6 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
         result.sort((a, b) => b.enrolledCount - a.enrolledCount);
         break;
       case 'Newest':
-        // Mock sorting by ID since we don't have dates
         result.sort((a, b) => b.id.localeCompare(a.id));
         break;
       case 'Shortest':
@@ -58,10 +63,10 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
     }
 
     return result;
-  }, [searchQuery, selectedCategory, selectedPrice, selectedSort]);
+  }, [searchQuery, selectedCategory, selectedPrice, selectedSort, lang]);
 
   return (
-    <div className="pt-24 pb-20 min-h-screen">
+    <div className="pt-24 pb-20 min-h-screen text-start">
       {/* Hero Section */}
       <div className="bg-slate-900 border-b border-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] opacity-10 bg-cover bg-center mix-blend-overlay"></div>
@@ -69,8 +74,8 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 relative z-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                    <h1 className="text-4xl md:text-5xl font-bold brand-font mb-4 text-white">Training Academy</h1>
-                    <p className="text-lg text-slate-300 max-w-2xl">Build the skills companies are hiring for. Access expertly crafted courses, complete modules, and earn certificates for your CV.</p>
+                    <h1 className="text-4xl md:text-5xl font-bold brand-font mb-4 text-white">{t('academy.title')}</h1>
+                    <p className="text-lg text-slate-300 max-w-2xl">{t('academy.subtitle')}</p>
                 </div>
                 <div>
                    <button 
@@ -78,7 +83,7 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
                      className="px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-full font-bold flex items-center gap-2 border border-white/20 transition-colors whitespace-nowrap"
                    >
                      <BookOpen size={18} />
-                     My Learning
+                     {t('academy.my_learning')}
                    </button>
                 </div>
             </div>
@@ -91,11 +96,11 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
         <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 mb-8 sticky top-20 z-30 shadow-sm">
            <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1 relative">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                 <Search className="absolute left-3 top-1/2 -not-translate-y-1/2 -translate-y-1/2 text-slate-400" size={18} />
                  <input 
                    type="text" 
                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-slate-900 dark:text-white focus:ring-2 focus:ring-cyan-500 placeholder-slate-400"
-                   placeholder="Search courses, skills, or topics..."
+                   placeholder={t('academy.search_courses')}
                    value={searchQuery}
                    onChange={(e) => setSearchQuery(e.target.value)}
                  />
@@ -108,7 +113,7 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
                         onClick={() => setSelectedPrice(price)}
                         className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${selectedPrice === price ? 'bg-white dark:bg-slate-700 text-cyan-600 dark:text-cyan-400 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
                       >
-                        {price}
+                        {price === 'All' ? t('common.all') : price === 'Free' ? t('common.free') : t('common.paid')}
                       </button>
                     ))}
                  </div>
@@ -118,7 +123,15 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
                    onChange={(e) => setSelectedCategory(e.target.value)}
                    className="py-2.5 px-4 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl border-none focus:ring-2 focus:ring-cyan-500 text-sm font-medium shrink-0"
                  >
-                   {CATEGORIES.map(cat => <option key={cat} value={cat}>{cat === 'All' ? 'All Categories' : cat}</option>)}
+                   {CATEGORIES.map(cat => {
+                     const catKey = `academy.categories.${cat}`;
+                     const localizedCat = t(catKey) !== catKey ? t(catKey) : cat;
+                     return (
+                       <option key={cat} value={cat}>
+                         {cat === 'All' ? t('academy.all_categories') : localizedCat}
+                       </option>
+                     );
+                   })}
                  </select>
 
                  <select 
@@ -126,7 +139,14 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
                    onChange={(e) => setSelectedSort(e.target.value)}
                    className="py-2.5 px-4 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl border-none focus:ring-2 focus:ring-cyan-500 text-sm font-medium shrink-0"
                  >
-                   {SORTS.map(sort => <option key={sort} value={sort}>Sort: {sort}</option>)}
+                   {SORTS.map(sort => {
+                     const label = sort === 'Most Popular' ? t('academy.sort_popular') : sort === 'Newest' ? t('academy.sort_newest') : t('academy.sort_shortest');
+                     return (
+                       <option key={sort} value={sort}>
+                         {t('academy.sort_by')}: {label}
+                       </option>
+                     );
+                   })}
                  </select>
               </div>
            </div>
@@ -141,17 +161,17 @@ const CourseCatalog: React.FC<CourseCatalogProps> = ({ onCourseSelect, onNavigat
            </div>
         ) : (
            <div className="py-20 text-center">
-             <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
-                <Filter className="text-slate-400" size={24} />
-             </div>
-             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No courses found</h3>
-             <p className="text-slate-500 mb-6 max-w-sm mx-auto">We couldn't find any courses matching your current filters and search query.</p>
-             <button 
-               onClick={() => { setSearchQuery(''); setSelectedCategory('All'); setSelectedPrice('All'); }}
-               className="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
-             >
-               Clear all filters
-             </button>
+              <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                 <Filter className="text-slate-400" size={24} />
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t('academy.no_courses')}</h3>
+              <p className="text-slate-500 mb-6 max-w-sm mx-auto">{t('academy.no_courses_desc')}</p>
+              <button 
+                onClick={() => { setSearchQuery(''); setSelectedCategory('All'); setSelectedPrice('All'); }}
+                className="px-6 py-2 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-full font-medium hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
+              >
+                {t('academy.clear_filters')}
+              </button>
            </div>
         )}
 

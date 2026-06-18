@@ -1,9 +1,13 @@
 export interface Course {
   id: string;
-  title: string;
-  category: string;
-  instructor: { name: string; title: string; avatarUrl?: string };
-  description: string;
+  title: string | { en: string; ar: string };
+  category: string | { en: string; ar: string };
+  instructor: {
+    name: string | { en: string; ar: string };
+    title: string | { en: string; ar: string };
+    avatarUrl?: string;
+  };
+  description: string | { en: string; ar: string };
   thumbnailUrl: string;
   price: number; // 0 = free
   rating: number;
@@ -15,13 +19,13 @@ export interface Course {
 
 export interface Module {
   id: string;
-  title: string;
+  title: string | { en: string; ar: string };
   lessons: Lesson[];
 }
 
 export interface Lesson {
   id: string;
-  title: string;
+  title: string | { en: string; ar: string };
   type: 'video' | 'reading' | 'quiz';
   durationMinutes: number;
 }

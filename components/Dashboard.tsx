@@ -56,6 +56,7 @@ import {
 import { UserRole, ViewState } from "../types";
 import { useProfileDraftStore } from "../store/profileDraftStore";
 import { useHRStore } from "../store/hrStore";
+import { useTranslationStore } from "../store/translationStore";
 
 interface DashboardProps {
   isDarkMode: boolean;
@@ -257,68 +258,97 @@ const CandidateDashboard: React.FC<{
   isDarkMode: boolean;
 }> = ({ onNavigate, isDarkMode }) => {
   const { draftProfile } = useProfileDraftStore();
+  const { t, lang } = useTranslationStore();
+  const [pdfDownloaded, setPdfDownloaded] = useState(false);
+  const [enrolledCourse, setEnrolledCourse] = useState<string | null>(null);
 
   const score = draftProfile.completionScore;
   const isProfileEmpty = draftProfile.fullName.trim() === "";
 
   const matchedJobs = [
     {
-      title: "Bilingual Customer Coordinator",
-      company: "Asiacell HQ, Baghdad",
-      type: "Full-time",
-      salary: "IQD 1,200,000 /mo",
-      match: "95% match",
+      title: lang === 'ar' ? "منسق علاقات العملاء ثنائي اللغة" : "Bilingual Customer Coordinator",
+      company: lang === 'ar' ? "المقر الرئيسي لشركة آسيا سيل، بغداد" : "Asiacell HQ, Baghdad",
+      type: lang === 'ar' ? "دوام كامل" : "Full-time",
+      salary: lang === 'ar' ? "1,200,000 د.ع /شهرياً" : "IQD 1,200,000 /mo",
+      match: lang === 'ar' ? "تطابق 95%" : "95% match",
     },
     {
-      title: "Civil Operations Supervisor",
-      company: "Erbil Construction Group",
-      type: "Contract",
-      salary: "IQD 2,400,000 /mo",
-      match: "90% match",
+      title: lang === 'ar' ? "مشرف العمليات المدنية والهندسية" : "Civil Operations Supervisor",
+      company: lang === 'ar' ? "مجموعة أربيل للمقاولات والإنشاءات" : "Erbil Construction Group",
+      type: lang === 'ar' ? "عقد" : "Contract",
+      salary: lang === 'ar' ? "2,400,000 د.ع /شهرياً" : "IQD 2,400,000 /mo",
+      match: lang === 'ar' ? "تطابق 90%" : "90% match",
     },
     {
-      title: "Lead Web Coordinator",
-      company: "Dijlah Digitals, Erbil",
-      type: "Remote (Iraq)",
-      salary: "IQD 1,800,000 /mo",
-      match: "85% match",
+      title: lang === 'ar' ? "مهندس مطور واجهات ومواقع رئيسي" : "Lead Web Coordinator",
+      company: lang === 'ar' ? "شركة دجلة للحلول الرقمية، أربيل" : "Dijlah Digitals, Erbil",
+      type: lang === 'ar' ? "عن بعد (العراق)" : "Remote (Iraq)",
+      salary: lang === 'ar' ? "1,800,000 د.ع /شهرياً" : "IQD 1,800,000 /mo",
+      match: lang === 'ar' ? "تطابق 85%" : "85% match",
     },
   ];
 
   const profileViews = [
     {
-      viewer: "Zain Iraq Telco Group",
-      action: "Requested contact info",
-      time: "1 hour ago",
+      viewer: lang === 'ar' ? "مجموعة زين العراق للاتصالات" : "Zain Iraq Telco Group",
+      action: lang === 'ar' ? "طلب معلومات الاتصال والمطابقة" : "Requested contact info",
+      time: lang === 'ar' ? "منذ ساعة واحدة" : "1 hour ago",
     },
     {
-      viewer: "Basra Petroleum Corp",
-      action: "Bookmarked CV folio",
-      time: "3 hours ago",
+      viewer: lang === 'ar' ? "شركة نفط البصرة الوطنية" : "Basra Petroleum Corp",
+      action: lang === 'ar' ? "حفظ ملف السيرة الذاتية" : "Bookmarked CV folio",
+      time: lang === 'ar' ? "منذ 3 ساعات" : "3 hours ago",
     },
     {
-      viewer: "Dijlah Food Services",
-      action: "Viewed Summary block",
-      time: "Yesterday",
+      viewer: lang === 'ar' ? "دجلة لخدمات التموين والأغذية" : "Dijlah Food Services",
+      action: lang === 'ar' ? "استعراض ملخص السيرة المهنية" : "Viewed Summary block",
+      time: lang === 'ar' ? "بالأمس" : "Yesterday",
     },
   ];
 
+  const handleDownloadPDF = () => {
+    setPdfDownloaded(true);
+    setTimeout(() => {
+      setPdfDownloaded(false);
+    }, 4000);
+  };
+
+  const handleEnrollDemo = (courseName: string) => {
+    setEnrolledCourse(courseName);
+    setTimeout(() => {
+      setEnrolledCourse(null);
+    }, 4000);
+  };
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-left animate-fade-in">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-start animate-fade-in">
       {/* 1. CV COMPLETENESS MAIN PANEL (Span 2) */}
       <div className="lg:col-span-2 space-y-6">
+        {pdfDownloaded && (
+          <div className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 p-4 rounded-xl flex items-center gap-2 mb-2 font-medium">
+            <CheckCircle2 size={16} />
+            <span>{lang === 'ar' ? 'تم تنزيل نسخة الـ PDF بنجاح لملف السيرة!' : 'PDF Profile downloaded successfully to local device!'}</span>
+          </div>
+        )}
+        {enrolledCourse && (
+          <div className="bg-purple-50 dark:bg-purple-950/40 text-purple-800 dark:text-purple-400 border border-purple-200 dark:border-purple-800/60 p-4 rounded-xl flex items-center gap-2 mb-2 font-medium">
+            <Sparkles size={16} className="animate-spin" />
+            <span>{t("dashboard.enrolling_course", { name: enrolledCourse })}</span>
+          </div>
+        )}
         {/* Main Status Cards */}
         <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden bg-gradient-to-r from-slate-900/5 via-cyan-950/5 to-transparent">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
             <div>
               <p className="text-[10px] font-extrabold text-cyan-600 dark:text-cyan-400 uppercase tracking-widest flex items-center gap-1.5">
                 <Sparkles size={11} className="animate-pulse" />
-                Active CV Compilation Center
+                {t("dashboard.cv_title")}
               </p>
               <h3 className="text-xl font-bold text-slate-800 dark:text-white mt-1">
                 {isProfileEmpty
-                  ? "📋 Create Your Iraqi Labor Market Profile"
-                  : `⚡ Hey ${draftProfile.fullName.split(" ")[0]}! Your CV Completion Score is ${score}%`}
+                  ? t("dashboard.cv_greeting")
+                  : t("dashboard.cv_greeting_score", { name: draftProfile.fullName.split(" ")[0], score })}
               </h3>
             </div>
 
@@ -330,10 +360,10 @@ const CandidateDashboard: React.FC<{
                     : ViewState.PROFILE_EDIT,
                 )
               }
-              className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500 hover:bg-cyan-400 text-white flex items-center gap-1 shadow-md border border-cyan-450 active:scale-95 transition-all self-stretch md:self-auto text-center justify-center font-sans whitespace-nowrap"
+              className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500 hover:bg-cyan-400 text-white flex items-center gap-1 shadow-md border border-cyan-450 active:scale-95 transition-all self-stretch md:self-auto text-center justify-center font-sans whitespace-nowrap cursor-pointer"
             >
               <PenTool size={13} />
-              {isProfileEmpty ? "Start Wizard" : "Edit CV Profile"}
+              {isProfileEmpty ? t("dashboard.btn_start_wizard") : t("dashboard.btn_edit_cv")}
             </button>
           </div>
 
@@ -341,16 +371,16 @@ const CandidateDashboard: React.FC<{
           <div className="space-y-2">
             <div className="flex justify-between items-center text-xs font-bold">
               <span className="text-slate-400">
-                INDEX MATCHING VIABILITY LEVEL
+                {t("dashboard.viability_level")}
               </span>
               <span
                 className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold text-white ${score >= 70 ? "bg-emerald-500" : score >= 40 ? "bg-amber-500 animate-pulse" : "bg-slate-405 dark:bg-slate-800 text-slate-550"}`}
               >
                 {score >= 70
-                  ? "Fully Viable"
+                  ? t("dashboard.fully_viable")
                   : score >= 40
-                    ? "Indexed (Low matching)"
-                    : "Invisible draft"}
+                    ? t("dashboard.indexed_low")
+                    : t("dashboard.invisible_draft")}
               </span>
             </div>
 
@@ -361,7 +391,7 @@ const CandidateDashboard: React.FC<{
               />
             </div>
 
-            <div className="pt-2 text-xs text-slate-500 leading-normal flex items-start gap-2 max-w-2xl bg-cyan-50/20 dark:bg-slate-900/40 p-3 rounded-xl border border-cyan-500/10">
+            <div className="pt-2 text-xs text-slate-505 leading-normal flex items-start gap-2 max-w-2xl bg-cyan-50/20 dark:bg-slate-900/40 p-3 rounded-xl border border-cyan-500/10">
               <Sparkles
                 size={16}
                 className="text-cyan-400 shrink-0 mt-0.5 animate-pulse"
@@ -369,8 +399,8 @@ const CandidateDashboard: React.FC<{
               <div>
                 <p className="font-semibold text-slate-700 dark:text-slate-350 leading-relaxed text-xs">
                   {score >= 70
-                    ? "🎉 Looking outstanding! Your CV satisfies standard matchmaking thresholds, making you visible to premium Iraqi recruiters."
-                    : "💡 Action needed: Adding 5 high-demand matchmaking skills and at least 1 work role pushes your score past 70% matching viability."}
+                    ? t("dashboard.looking_outstanding")
+                    : t("dashboard.action_needed")}
                 </p>
               </div>
             </div>
@@ -379,50 +409,50 @@ const CandidateDashboard: React.FC<{
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-900">
             <button
               onClick={() => onNavigate?.(ViewState.PROFILE_SETUP)}
-              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group"
+              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group cursor-pointer"
             >
               <FileText
                 className="mx-auto text-slate-400 group-hover:text-cyan-500 mb-1"
                 size={18}
               />
               <p className="text-[10px] font-bold text-slate-500 group-hover:text-cyan-500 uppercase tracking-wide">
-                Wizard Setup
+                {t("dashboard.btn_setup_wizard")}
               </p>
             </button>
             <button
               onClick={() => onNavigate?.(ViewState.PROFILE_EDIT)}
-              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group"
+              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group cursor-pointer"
             >
               <PenTool
                 className="mx-auto text-slate-400 group-hover:text-cyan-500 mb-1"
                 size={18}
               />
               <p className="text-[10px] font-bold text-slate-500 group-hover:text-cyan-500 uppercase tracking-wide">
-                Edit Resume
+                {t("dashboard.btn_edit_profile")}
               </p>
             </button>
             <button
               onClick={() => onNavigate?.(ViewState.PROFILE_PUBLIC)}
-              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group"
+              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group cursor-pointer"
             >
               <Eye
                 className="mx-auto text-slate-400 group-hover:text-cyan-500 mb-1"
                 size={18}
               />
-              <p className="text-[10px] font-bold text-slate-500 group-hover:text-cyan-500 uppercase tracking-wide">
-                Public CV Card
+              <p className="text-[10px] font-bold text-slate-500 group-hover:text-cyan-550 uppercase tracking-wide">
+                {t("dashboard.btn_public_cv")}
               </p>
             </button>
             <button
-              onClick={() => alert("PDF copy downloaded to local threads.")}
-              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group"
+              onClick={handleDownloadPDF}
+              className="p-3 bg-white dark:bg-slate-950 hover:bg-cyan-500/5 border border-slate-200 dark:border-slate-850 hover:border-cyan-500/40 rounded-xl text-center transition-all group cursor-pointer"
             >
               <Download
                 className="mx-auto text-slate-400 group-hover:text-cyan-500 mb-1"
                 size={18}
               />
               <p className="text-[10px] font-bold text-slate-500 group-hover:text-cyan-500 uppercase tracking-wide">
-                Get PDF Copy
+                {t("dashboard.btn_pdf")}
               </p>
             </button>
           </div>
@@ -432,14 +462,14 @@ const CandidateDashboard: React.FC<{
         <div className="space-y-3">
           <h4 className="font-bold text-xs uppercase tracking-widest text-slate-450 dark:text-slate-400 flex items-center gap-2">
             <Briefcase size={14} className="text-cyan-500" />
-            Matched Iraqi Recruitment Posts
+            {t("dashboard.matched_jobs_title")}
           </h4>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {matchedJobs.map((job) => (
               <div
                 key={job.title}
-                className="p-4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-2xl hover:border-cyan-500/50 hover:shadow-md transition-all group cursor-pointer flex flex-col justify-between"
+                className="p-4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-855 rounded-2xl hover:border-cyan-500/50 hover:shadow-md transition-all group cursor-pointer flex flex-col justify-between"
                 onClick={() => onNavigate?.(ViewState.JOBS)}
               >
                 <div>
@@ -458,7 +488,7 @@ const CandidateDashboard: React.FC<{
                   <span>{job.salary}</span>
                   <ChevronRight
                     size={12}
-                    className="group-hover:translate-x-1 transition-transform"
+                    className="group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform rtl:rotate-180"
                   />
                 </div>
               </div>
@@ -470,14 +500,14 @@ const CandidateDashboard: React.FC<{
       {/* 2. RECRUITER VIEWS & EXTRA LINKS (Span 1) */}
       <div className="space-y-6">
         {/* Recruiter Activity Tracking */}
-        <div className="glass-panel bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-          <div className="p-4 border-b border-slate-150 dark:border-slate-850 bg-slate-50 dark:bg-slate-900/55 flex justify-between items-center">
+        <div className="glass-panel bg-white dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-850 overflow-hidden">
+          <div className="p-4 border-b border-slate-150 dark:border-slate-855 bg-slate-50 dark:bg-slate-900/55 flex justify-between items-center">
             <h4 className="font-bold text-xs text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
               <Eye size={14} className="text-cyan-500" />
-              Recruiter CV Activity
+              {t("dashboard.recruiter_activity")}
             </h4>
             <span className="text-[9px] font-bold text-white bg-green-500 px-2 py-0.5 rounded-full uppercase">
-              3 Active
+              {t("dashboard.active_views")}
             </span>
           </div>
 
@@ -512,33 +542,32 @@ const CandidateDashboard: React.FC<{
               size={16}
             />
             <h5 className="text-[10px] font-black uppercase tracking-widest text-purple-400">
-              Training Academy Verified
+              {t("dashboard.academic_recommendations")}
             </h5>
           </div>
 
           <p className="text-xs text-slate-505 dark:text-slate-400 leading-normal font-medium">
-            Improve your MATCH INDEX by acquiring verified micro-credentials on
-            the UCAN Training Academy.
+            {t("dashboard.upgrade_match")}
           </p>
 
           <div className="space-y-2 text-xs">
             {[
               {
-                name: "Civil Operations Supervisor Specialist",
-                hours: "24 hrs",
-                pts: "+15% weight",
+                name: lang === 'ar' ? "أخصائي إشراف العمليات المدنية والهندسية" : "Civil Operations Supervisor Specialist",
+                hours: lang === 'ar' ? "24 ساعة" : "24 hrs",
+                pts: lang === 'ar' ? "وزن قبول +15%" : "+15% weight",
               },
               {
-                name: "B2B Business Communication (English)",
-                hours: "12 hrs",
-                pts: "+10% weight",
+                name: lang === 'ar' ? "مهارات الاتصال التجاري الدولي للشركات" : "B2B Business Communication (English)",
+                hours: lang === 'ar' ? "12 ساعة" : "12 hrs",
+                pts: lang === 'ar' ? "وزن قبول +10%" : "+10% weight",
               },
             ].map((course) => (
               <div
                 key={course.name}
                 className="p-3 bg-white dark:bg-slate-950 hover:bg-purple-500/5 rounded-xl border border-slate-205 dark:border-slate-900 transition-colors cursor-pointer group"
                 onClick={() =>
-                  alert(`Enrolling in ${course.name} micro-credential!`)
+                  handleEnrollDemo(course.name)
                 }
               >
                 <p className="text-[11px] font-bold text-slate-800 dark:text-slate-100 leading-snug group-hover:text-purple-400 transition-colors uppercase tracking-wide">
@@ -568,6 +597,15 @@ const Dashboard: React.FC<DashboardProps> = ({
 
   // Navigation State
   const [internalView, setInternalView] = useState<DashboardView>("OVERVIEW");
+  const { lang, t } = useTranslationStore();
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
+
+  const showToast = (message: string, type: "success" | "error" | "info" = "success") => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast(null);
+    }, 4000);
+  };
   const [activeTab, setActiveTab] = useState<
     "EXECUTIVE" | "HR" | "SALES" | "OPS"
   >("EXECUTIVE");
@@ -1074,24 +1112,24 @@ const Dashboard: React.FC<DashboardProps> = ({
           </p>
         </div>
 
-        <div className="flex gap-4">
+         <div className="flex gap-4">
           <button
             onClick={() => {
-              alert("Contract Approved");
+              showToast(lang === 'ar' ? 'تمت الموافقة وتوقيع العقد بنجاح!' : 'Contract Approved & Signed Successfully!', 'success');
               setInternalView("OVERVIEW");
             }}
-            className="flex-1 bg-green-600 hover:bg-green-500 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 bg-green-600 hover:bg-green-500 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
-            <UserCheck size={20} /> APPROVE & SIGN
+            <UserCheck size={20} /> {lang === 'ar' ? 'الموافقة والتوقيع الرقمي' : 'APPROVE & SIGN'}
           </button>
           <button
             onClick={() => {
-              alert("Returned for Review");
+              showToast(lang === 'ar' ? 'تمت إعادة العقد لإجراء المراجعات والتدقيق.' : 'Contract Returned for Review & Audit.', 'info');
               setInternalView("OVERVIEW");
             }}
-            className="flex-1 bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/40 transition-colors"
+            className="flex-1 bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-red-200 dark:hover:bg-red-900/40 transition-colors cursor-pointer"
           >
-            <XCircle size={20} /> REJECT / FLAGG
+            <XCircle size={20} /> {lang === 'ar' ? 'إعادة للمراجعة والتدقيق' : 'REJECT / FLAGG'}
           </button>
         </div>
       </div>
@@ -2192,23 +2230,37 @@ const Dashboard: React.FC<DashboardProps> = ({
   };
 
   return (
-    <div className="pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto min-h-screen">
+    <div className="pt-24 pb-12 px-4 md:px-8 max-w-7xl mx-auto min-h-screen text-start">
+      {toast && (
+        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-[999] flex items-center gap-3 px-6 py-4 bg-slate-900 border border-slate-800 dark:bg-white dark:border-slate-200 text-white dark:text-slate-950 shadow-2xl rounded-2xl animate-fade-in font-bold text-sm">
+          <div className={`w-2.5 h-2.5 rounded-full ${toast.type === 'success' ? 'bg-emerald-500 shadow-[0_0_10px_#10b981]' : toast.type === 'error' ? 'bg-rose-500 shadow-[0_0_10px_#f43f5e]' : 'bg-cyan-500 shadow-[0_0_10px_#06b6d4]'}`} />
+          <span>{toast.message}</span>
+        </div>
+      )}
+
       <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-4xl font-bold text-slate-900 dark:text-white brand-font uppercase">
-            {userRole.replace("_", " ")}{" "}
-            <span className="text-cyan-600 dark:text-cyan-400">DASHBOARD</span>
+            {lang === 'ar' ? (
+              userRole === 'COMPANY' ? <>لوحة تحكم <span className="text-cyan-600 dark:text-cyan-400">الشركة والمنشأة</span></>
+              : userRole === 'FREELANCER' ? <>لوحة تحكم <span className="text-cyan-600 dark:text-cyan-400">المستقل</span></>
+              : userRole === 'JOB_HUNTER' ? <>لوحة تحكم <span className="text-cyan-600 dark:text-cyan-400">الباحث عن عمل</span></>
+              : <>لوحة تحكم <span className="text-cyan-600 dark:text-cyan-400">المستخدم</span></>
+            ) : (
+              <>{userRole.replace("_", " ")}{" "}
+              <span className="text-cyan-600 dark:text-cyan-400">DASHBOARD</span></>
+            )}
           </h2>
-          <p className="text-slate-500 dark:text-slate-400">
+          <p className="text-slate-500 dark:text-slate-400 font-medium">
             {userRole === "COMPANY"
-              ? "Enterprise Decision Support System"
-              : "Welcome back. Here is your ecosystem overview."}
+              ? (lang === 'ar' ? "نظام دعم اتخاذ القرار وتتبع المؤشرات للمنشآت الكبرى." : "Enterprise Decision Support System")
+              : (lang === 'ar' ? "مرحباً بعودتك مجدداً. إليك لمحة عامة وشاملة لنشاطك اليوم." : "Welcome back. Here is your ecosystem overview.")}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold border border-cyan-200 dark:border-cyan-800 flex items-center gap-1">
+          <span className="px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300 text-xs font-bold border border-cyan-200 dark:border-cyan-800 flex items-center gap-1 font-mono">
             <div className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse"></div>
-            LIVE DATA
+            {lang === 'ar' ? 'مؤشرات فورية مباشرة' : 'LIVE DATA'}
           </span>
         </div>
       </div>

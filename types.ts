@@ -54,22 +54,19 @@ export interface ChartData {
 
 export enum ViewState {
   HOME = 'HOME',
-  MARKETPLACE = 'MARKETPLACE', // Items only
-  SERVICES = 'SERVICES',       // Service providers (Catering B2B/C2B etc)
   JOBS = 'JOBS',               // Job board
   JOB_APPLICATION = 'JOB_APPLICATION', // Apply for a job
   PROFILE = 'PROFILE',         // User Profile View
   PROFILE_SETUP = 'PROFILE_SETUP',
   PROFILE_EDIT = 'PROFILE_EDIT',
   PROFILE_PUBLIC = 'PROFILE_PUBLIC',
-  SCANNER = 'SCANNER',
-  AI_HUB = 'AI_HUB',
   DASHBOARD = 'DASHBOARD',
   BLOG = 'BLOG',
   HR_SYSTEM = 'HR_SYSTEM',
   TRAINING_CATALOG = 'TRAINING_CATALOG',
   TRAINING_COURSE = 'TRAINING_COURSE',
-  TRAINING_MY_LEARNING = 'TRAINING_MY_LEARNING'
+  TRAINING_MY_LEARNING = 'TRAINING_MY_LEARNING',
+  FREELANCE = 'FREELANCE'
 }
 
 export interface ChatMessage {

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Search, MapPin, Sparkles, Filter, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { Search, MapPin, ChevronDown } from 'lucide-react';
 import { Candidate, JobPosting } from '../../../types/hr';
 import { KanbanColumn } from './KanbanColumn';
 import { CandidateCard } from './CandidateCard';
 import { BulkActionBar } from './BulkActionBar';
 import { CandidateDrawer } from './CandidateDrawer';
+import { useTranslationStore } from '../../../store/translationStore';
 
 interface KanbanBoardProps {
   candidates: Candidate[];
@@ -23,6 +24,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
   onSaveCandidateNotes,
   preselectedJobId
 }) => {
+  const { lang } = useTranslationStore();
+
   // Filter States
   const [selectedJobId, setSelectedJobId] = useState<string>(preselectedJobId || 'all');
   const [searchName, setSearchName] = useState<string>('');
@@ -41,9 +44,6 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
   // Mobile selection stage
   const [mobileActiveStage, setMobileActiveStage] = useState<Candidate['stage']>('applied');
-
-  // Locations list derived
-  const locations = Array.from(new Set(candidates.map(c => 'Baghdad'))); // Standard for now
 
   // Filtering Logic
   const filteredCandidates = candidates.filter((c) => {
@@ -98,41 +98,41 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
     });
 
     setSelectedCandidateIds([]);
-    alert(`Successfully advanced selected applicants to the next stage column.`);
+    alert(lang === 'ar' ? 'تم تقديم المترشحين المختارين بنجاح الى المرحلة التالية.' : `Successfully advanced selected applicants to the next stage column.`);
   };
 
   const handleBulkReject = () => {
     if (selectedCandidateIds.length === 0) return;
     onUpdateBulkStage(selectedCandidateIds, 'rejected');
     setSelectedCandidateIds([]);
-    alert(`Selected candidates moved to the Rejected column.`);
+    alert(lang === 'ar' ? 'تم نقل المترشحين المختارين الى قائمة المرفوضين.' : `Selected candidates moved to the Rejected column.`);
   };
 
   const stages: { id: Candidate['stage']; label: string }[] = [
-    { id: 'applied', label: 'Applied' },
-    { id: 'screening', label: 'Screening' },
-    { id: 'interview', label: 'Interview' },
-    { id: 'offer', label: 'Offer' },
-    { id: 'hired', label: 'Hired' },
-    { id: 'rejected', label: 'Rejected' },
+    { id: 'applied', label: lang === 'ar' ? 'مقدم' : 'Applied' },
+    { id: 'screening', label: lang === 'ar' ? 'فرز' : 'Screening' },
+    { id: 'interview', label: lang === 'ar' ? 'مقابلة' : 'Interview' },
+    { id: 'offer', label: lang === 'ar' ? 'عرض' : 'Offer' },
+    { id: 'hired', label: lang === 'ar' ? 'تم توظيفه' : 'Hired' },
+    { id: 'rejected', label: lang === 'ar' ? 'مرفوض' : 'Rejected' },
   ];
 
   return (
-    <div id="ats-kanban-root" className="space-y-6 animate-fade-in text-left">
+    <div id="ats-kanban-root" className="space-y-6 animate-fade-in text-start">
       
       {/* 1. Header and Quick Filter Section */}
       <div className="glass-panel p-4 rounded-2xl border border-slate-200 dark:border-slate-850 bg-white dark:bg-slate-900 flex flex-col md:flex-row flex-wrap gap-4 items-center justify-between">
         <div className="flex flex-wrap gap-3 items-center w-full md:w-auto">
           {/* Job Filter Dropdown */}
           <div className="flex flex-col min-w-[200px] w-full sm:w-auto">
-            <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">Job Posting Filter</span>
+            <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">{lang === 'ar' ? 'تصفية الوظائف' : 'Job Posting Filter'}</span>
             <div className="relative">
               <select
                 value={selectedJobId}
                 onChange={(e) => setSelectedJobId(e.target.value)}
                 className="w-full text-xs font-bold pl-3 pr-8 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-slate-700 dark:text-slate-350 outline-none appearance-none"
               >
-                <option value="all">ALL ACTIVE JOBS</option>
+                <option value="all">{lang === 'ar' ? 'جميع الوظائف' : 'ALL ACTIVE JOBS'}</option>
                 {jobPostings.map((job) => (
                   <option key={job.id} value={job.id}>
                     {job.title} ({job.department})
@@ -145,14 +145,14 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
           {/* Name Search */}
           <div className="flex flex-col w-full sm:w-auto">
-            <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">Search Candidate</span>
+            <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">{lang === 'ar' ? 'البحث عن مترشح' : 'Search Candidate'}</span>
             <div className="relative">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 value={searchName}
                 onChange={(e) => setSearchName(e.target.value)}
-                placeholder="Enter applicant name..."
+                placeholder={lang === 'ar' ? 'أدخل اسم المترشح...' : 'Enter applicant name...'}
                 className="pl-9 pr-4 py-2 bg-slate-100 dark:bg-slate-800 text-xs font-medium border-none rounded-lg text-slate-700 dark:text-slate-300 outline-none w-full sm:w-[180px]"
               />
             </div>
@@ -160,14 +160,14 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
           {/* Location Dropdown */}
           <div className="flex flex-col w-full sm:w-auto">
-            <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">Governorate Location</span>
+            <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">{lang === 'ar' ? 'الموقع الجغرافي' : 'Governorate Location'}</span>
             <div className="relative">
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
                 className="w-full text-xs font-bold pl-3 pr-8 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-lg text-slate-700 dark:text-slate-350 outline-none appearance-none min-w-[120px]"
               >
-                <option value="all">ALL IRAQ</option>
+                <option value="all">{lang === 'ar' ? 'كل العراق' : 'ALL IRAQ'}</option>
                 <option value="Baghdad">Baghdad</option>
                 <option value="Erbil">Erbil</option>
                 <option value="Basra">Basra</option>
@@ -179,7 +179,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
 
         {/* Match Score Threshold Chip Toggles */}
         <div className="flex flex-col w-full md:w-auto items-start">
-          <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">Smart Match Overlap</span>
+          <span className="text-[10px] text-slate-500 font-bold uppercase mb-1">{lang === 'ar' ? 'فلتر التطابق الذكي' : 'Smart Match Overlap'}</span>
           <div className="flex gap-2">
             <button
               onClick={() => setMatchScoreFilter(matchScoreFilter === 70 ? null : 70)}
@@ -189,7 +189,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-550 dark:text-slate-400 hover:bg-slate-250'
               }`}
             >
-              &gt;70% Match
+              {lang === 'ar' ? '> 70% تطابق' : '>70% Match'}
             </button>
             <button
               onClick={() => setMatchScoreFilter(matchScoreFilter === 85 ? null : 85)}
@@ -199,7 +199,7 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-550 dark:text-slate-400 hover:bg-slate-250'
               }`}
             >
-              &gt;85% Best
+              {lang === 'ar' ? '> 85% أفضل' : '>85% Best'}
             </button>
           </div>
         </div>
@@ -280,8 +280,8 @@ export const KanbanBoard: React.FC<KanbanBoardProps> = ({
               ))
           ) : (
             <div className="p-8 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-500 py-12">
-              <p className="font-bold">Stage is Empty</p>
-              <p className="text-[10px] text-slate-400 mt-1">No candidates currently on this level.</p>
+              <p className="font-bold">{lang === 'ar' ? 'المرحلة فارغة' : 'Stage is Empty'}</p>
+              <p className="text-[10px] text-slate-400 mt-1">{lang === 'ar' ? 'لا يوجد مترشحون في هذه المرحلة حالياً.' : 'No candidates currently on this level.'}</p>
             </div>
           )}
         </div>

@@ -1,12 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './Navbar';
 import Hero from './Hero';
-import Marketplace from './Marketplace';
-import Services from './Services';
 import Jobs from './Jobs';
 import JobApplication from './JobApplication';
-import Scanner from './Scanner';
-import AIConsultant from './AIConsultant';
 import Dashboard from './Dashboard';
 import Blog from './Blog';
 import ProfileView from './ProfileView';
@@ -20,6 +16,7 @@ import { useHRStore } from '../store/hrStore';
 import CourseCatalog from './training/CourseCatalog';
 import CourseDetailHero from './training/CourseDetailHero';
 import MyLearningList from './training/MyLearningList';
+import FreelanceMarket from './freelance/FreelanceMarket';
 
 const MainApp: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.HOME);
@@ -48,16 +45,10 @@ const MainApp: React.FC = () => {
       } else {
         setCurrentView(ViewState.TRAINING_CATALOG);
       }
-    } else if (path === '/services') {
-      setCurrentView(ViewState.SERVICES);
-    } else if (path === '/marketplace') {
-      setCurrentView(ViewState.MARKETPLACE);
+    } else if (path === '/freelance') {
+      setCurrentView(ViewState.FREELANCE);
     } else if (path === '/jobs') {
       setCurrentView(ViewState.JOBS);
-    } else if (path === '/scanner') {
-      setCurrentView(ViewState.SCANNER);
-    } else if (path === '/ai-coach') {
-      setCurrentView(ViewState.AI_HUB);
     } else if (path === '/dashboard') {
       setCurrentView(ViewState.DASHBOARD);
     } else if (path === '/news') {
@@ -77,11 +68,8 @@ const MainApp: React.FC = () => {
     let path = '/';
     switch (view) {
       case ViewState.HOME: path = '/'; break;
-      case ViewState.SERVICES: path = '/services'; break;
-      case ViewState.MARKETPLACE: path = '/marketplace'; break;
+      case ViewState.FREELANCE: path = '/freelance'; break;
       case ViewState.JOBS: path = '/jobs'; break;
-      case ViewState.SCANNER: path = '/scanner'; break;
-      case ViewState.AI_HUB: path = '/ai-coach'; break;
       case ViewState.DASHBOARD: path = '/dashboard'; break;
       case ViewState.BLOG: path = '/news'; break;
       case ViewState.TRAINING_CATALOG: path = '/training'; break;
@@ -169,16 +157,14 @@ const MainApp: React.FC = () => {
     switch (currentView) {
       case ViewState.HOME:
         return <Hero setView={setViewAndPath} />;
-      case ViewState.MARKETPLACE:
-        return <Marketplace userRole={userRole} />;
-      case ViewState.SERVICES:
-        return <Services onViewProfile={handleViewProfile} />;
+      case ViewState.FREELANCE:
+        return <FreelanceMarket userRole={userRole} />;
       case ViewState.JOBS:
         return <Jobs onApply={handleApplyJob} userRole={userRole} />;
       case ViewState.JOB_APPLICATION:
         return <JobApplication job={selectedJob} onBack={() => setViewAndPath(ViewState.JOBS)} />;
        case ViewState.PROFILE:
-        return <ProfileView profile={selectedProfile} currentUserRole={userRole} onBack={() => setViewAndPath(ViewState.SERVICES)} />;
+        return <ProfileView profile={selectedProfile} currentUserRole={userRole} onBack={() => setViewAndPath(ViewState.DASHBOARD)} />;
       case ViewState.PROFILE_SETUP:
         return (
           <ProfileWizardLayout 
@@ -202,10 +188,6 @@ const MainApp: React.FC = () => {
             onBack={() => setViewAndPath(ViewState.DASHBOARD)} 
           />
         );
-      case ViewState.SCANNER:
-        return <Scanner />;
-      case ViewState.AI_HUB:
-        return <AIConsultant userRole={userRole} />;
       case ViewState.DASHBOARD:
         return <Dashboard isDarkMode={isDarkMode} userRole={userRole} onNavigate={setViewAndPath} />;
       case ViewState.BLOG:

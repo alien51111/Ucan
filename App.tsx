@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import Marketplace from './components/Marketplace';
-import Services from './components/Services';
 import Jobs from './components/Jobs';
 import JobApplication from './components/JobApplication';
-import Scanner from './components/Scanner';
-import AIConsultant from './components/AIConsultant';
 import Dashboard from './components/Dashboard';
 import AuthModal from './components/AuthModal';
 import { ViewState, JobListing, UserRole } from './types';
 import HRWorkspace from './components/hr/HRWorkspace';
 import { PaywallGate } from './components/hr/shared/PaywallGate';
+import FreelanceMarket from './components/freelance/FreelanceMarket';
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.HOME);
@@ -45,18 +42,10 @@ const App: React.FC = () => {
     switch (currentView) {
       case ViewState.HOME:
         return <Hero setView={setCurrentView} />;
-      case ViewState.MARKETPLACE:
-        return <Marketplace />;
-      case ViewState.SERVICES:
-        return <Services />;
       case ViewState.JOBS:
         return <Jobs onApply={handleApplyJob} userRole={userRole} setView={setCurrentView} />;
       case ViewState.JOB_APPLICATION:
         return <JobApplication job={selectedJob} onBack={() => setCurrentView(ViewState.JOBS)} />;
-      case ViewState.SCANNER:
-        return <Scanner />;
-      case ViewState.AI_HUB:
-        return <AIConsultant userRole={userRole} />;
       case ViewState.DASHBOARD:
         return <Dashboard isDarkMode={isDarkMode} userRole={userRole} onNavigate={setCurrentView} />;
       case ViewState.HR_SYSTEM:
@@ -65,6 +54,8 @@ const App: React.FC = () => {
             <HRWorkspace />
           </PaywallGate>
         );
+      case ViewState.FREELANCE:
+        return <FreelanceMarket />;
       default:
         return <Hero setView={setCurrentView} />;
     }
