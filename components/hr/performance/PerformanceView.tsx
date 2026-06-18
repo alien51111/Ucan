@@ -1,0 +1,471 @@
+import React, { useState } from 'react';
+import { Calendar, Award, Star, ListChecks, CheckCircle2, Save, Send, ChevronRight, User } from 'lucide-react';
+import { Employee, ReviewCycle, PerformanceReview } from '../../../types/hr';
+
+interface PerformanceViewProps {
+  employees: Employee[];
+  reviewCycles: ReviewCycle[];
+  onSavePerformanceReview: (cycleId: string, review: PerformanceReview) => void;
+}
+
+export const PerformanceView: React.FC<PerformanceViewProps> = ({
+  employees,
+  reviewCycles,
+  onSavePerformanceReview,
+}) => {
+  // Navigation states
+  const [selectedCycleId, setSelectedCycleId] = useState<string | null>(null);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
+
+  // Form states (Editing Review)
+  const [goalsMet, setGoalsMet] = useState('');
+  const [strengths, setStrengths] = useState('');
+  const [improvements, setImprovements] = useState('');
+  const [rating, setRating] = useState<number>(3);
+
+  // Active records computes
+  const selectedCycle = reviewCycles.find(c => c.id === selectedCycleId);
+  const selectedEmployee = employees.find(e => e.id === selectedEmployeeId);
+
+  // Handlers
+  const handleSelectCycle = (cycleId: string) => {
+    setSelectedCycleId(cycleId);
+    setSelectedEmployeeId(null); // reset selected employee
+  };
+
+  const handleSelectEmployeeForReview = (employeeId: string) => {
+    setSelectedEmployeeId(employeeId);
+    
+    // Check if there is an existing review in this cycle
+    const cycle = reviewCycles.find(c => c.id === selectedCycleId);
+    const existingReview = cycle?.reviews.find(r => r.employeeId === employeeId);
+
+    if (existingReview) {
+      setGoalsMet(existingReview.goalsMet);
+      setStrengths(existingReview.strengths);
+      setImprovements(existingReview.improvements);
+      setRating(existingReview.rating);
+    } else {
+      // populate defaults
+      setGoalsMet('');
+      setStrengths('');
+      setImprovements('');
+      setRating(3);
+    }
+  };
+
+  const handleSaveReview = (status: 'draft' | 'submitted') => {
+    if (!selectedCycleId || !selectedEmployeeId) return;
+
+    // Create unique review ID if not existing, or update
+    const cycle = reviewCycles.find(c => c.id === selectedCycleId);
+    const existingReview = cycle?.reviews.find(r => r.employeeId === selectedEmployeeId);
+
+    const reviewPayload: PerformanceReview = {
+      id: existingReview?.id || 'rev_' + Math.random().toString(36).substring(2, 9),
+      employeeId: selectedEmployeeId,
+      goalsMet,
+      strengths,
+      improvements,
+      rating,
+      status,
+    };
+
+    onSavePerformanceReview(selectedCycleId, reviewPayload);
+    alert(`Performance review ${status === 'submitted' ? 'submitted' : 'saved as draft'} successfully.`);
+    setSelectedEmployeeId(null); // go back to list
+  };
+
+  // Helper computes the status and stats of a cycle
+  const getCycleStats = (cycle: ReviewCycle) => {
+    const totalReviewersCount = employees.length;
+    const submittedCount = cycle.reviews.filter(r => r.status === 'submitted').length;
+    const draftCount = cycle.reviews.filter(r => r.status === 'draft').length;
+    
+    const percent = Math.round((submittedCount / totalReviewersCount) * 100);
+    return {
+      percent,
+      submitted: submittedCount,
+      drafts: draftCount,
+      total: totalReviewersCount
+    };
+  };
+
+  // Helper resolves review status for a specific employee inside active cycle
+  const getEmployeeReviewStatus = (employeeId: string, cycle: ReviewCycle) => {
+    const rev = cycle.reviews.find(r => r.employeeId === employeeId);
+    if (!rev) return 'not_started';
+    return rev.status; // 'draft' | 'submitted'
+  };
+
+  // If inside individual review form view
+  if (selectedCycle && selectedEmployee) {
+    return (
+      <div id="performance-form-view" className="space-y-6 animate-fade-in text-left">
+        {/* Breadcrumb back */}
+        <button
+          onClick={() => setSelectedEmployeeId(null)}
+          className="flex items-center gap-1.5 text-xs font-bold uppercase text-slate-500 hover:text-cyan-500 tracking-wider transition-colors"
+        >
+          &larr; Back to Cycle: {selectedCycle.name}
+        </button>
+
+        {/* Form header detail */}
+        <div className="glass-panel p-6 rounded-2xl border border-slate-205 dark:border-slate-850 bg-white dark:bg-slate-900 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-100 shrink-0">
+              {selectedEmployee.photoUrl ? (
+                <img src={selectedEmployee.photoUrl} alt={selectedEmployee.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 font-bold uppercase">
+                  {selectedEmployee.name.charAt(0)}
+                </div>
+              )}
+            </div>
+            <div>
+              <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-extrabold uppercase tracking-widest block">
+                Reviewing Professional
+              </span>
+              <h3 className="text-xl font-bold text-slate-910 dark:text-white uppercase tracking-wider">
+                {selectedEmployee.name}
+              </h3>
+              <p className="text-xs text-slate-500">{selectedEmployee.title} &bull; {selectedEmployee.department}</p>
+            </div>
+          </div>
+          
+          <div className="text-right sm:block hidden">
+            <span className="text-[10px] font-black tracking-widest bg-slate-100/90 dark:bg-slate-800 px-3 py-1.5 rounded uppercase border border-slate-205">
+              Cycle: {selectedCycle.name}
+            </span>
+          </div>
+        </div>
+
+        {/* Evaluation Fields Container */}
+        <div className="glass-panel p-6 rounded-2xl border border-slate-205 dark:border-slate-850 bg-white dark:bg-slate-900 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="md:col-span-2 space-y-5">
+            {/* Field 1: Star Rating */}
+            <div className="space-y-1.5 select-none pb-2">
+              <label className="text-[10px] ml-0.5 text-slate-550 font-extrabold uppercase tracking-wider">
+                Functional Performance Evaluation Rating
+              </label>
+              <div className="flex items-center gap-1">
+                {Array.from({ length: 5 }).map((_, i) => {
+                  const starVal = i + 1;
+                  const isGold = starVal <= rating;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setRating(starVal)}
+                      className="p-1 text-slate-350 hover:scale-110 active:scale-95 transition-all outline-none"
+                    >
+                      <Star
+                        size={28}
+                        fill={isGold ? 'currentColor' : 'transparent'}
+                        className={isGold ? 'text-amber-500' : 'text-slate-300 dark:text-slate-705'}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] text-slate-400 pl-1 italic">
+                {rating === 5 ? 'Exceeds all benchmarks' : rating === 4 ? 'Surpasses most requirements' : rating === 3 ? 'Meets full standard requirements' : rating === 2 ? 'Needs targeted improvement' : 'Requires dynamic intervention'}
+              </p>
+            </div>
+
+            {/* Field 2: Goals Met */}
+            <div className="space-y-1">
+              <label className="text-[10px] ml-0.5 text-slate-550 font-extrabold uppercase tracking-wider">
+                1. Core Operational Goals & Milestones Met
+              </label>
+              <textarea
+                value={goalsMet}
+                onChange={(e) => setGoalsMet(e.target.value)}
+                placeholder="List closed sales metrics, delivery percentages, culinary consistency metrics, etc..."
+                className="w-full h-24 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-805 rounded-xl p-3 text-xs outline-none focus:border-cyan-500 font-sans leading-relaxed"
+                required
+              />
+            </div>
+
+            {/* Field 3: Strengths */}
+            <div className="space-y-1">
+              <label className="text-[10px] ml-0.5 text-slate-550 font-extrabold uppercase tracking-wider">
+                2. Key Strengths & Core Leadership Capabilities
+              </label>
+              <textarea
+                value={strengths}
+                onChange={(e) => setStrengths(e.target.value)}
+                placeholder="E.g. bilingual contract precision, high kitchen resilience, route compliance, client trust..."
+                className="w-full h-24 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-805 rounded-xl p-3 text-xs outline-none focus:border-cyan-500 font-sans leading-relaxed"
+                required
+              />
+            </div>
+
+            {/* Field 4: Improvements */}
+            <div className="space-y-1">
+              <label className="text-[10px] ml-0.5 text-slate-550 font-extrabold uppercase tracking-wider">
+                3. Areas Scheduled for Improvement & Support
+              </label>
+              <textarea
+                value={improvements}
+                onChange={(e) => setImprovements(e.target.value)}
+                placeholder="E.g. increase CRM activity details, standardizing pantry margins logging, routing speed benchmarks..."
+                className="w-full h-24 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-805 rounded-xl p-3 text-xs outline-none focus:border-cyan-500 font-sans leading-relaxed"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Guidelines Sidebar */}
+          <div className="space-y-4">
+            <div className="p-4 bg-cyan-500/5 rounded-2xl border border-cyan-500/15 text-xs text-slate-550 space-y-3 leading-relaxed">
+              <h5 className="font-bold uppercase text-cyan-600 dark:text-cyan-405 tracking-wider flex items-center gap-1.5">
+                <Award size={14} /> Evaluation Guide
+              </h5>
+              <p>Reviews submitted are visible to company executives and factor directly into platform metrics.</p>
+              <p>Draft ratings can be saved anonymously to resume later before final filing cycles complete.</p>
+            </div>
+
+            {/* Trigger Submission Row */}
+            <div className="flex flex-col gap-2 pt-4">
+              <button
+                type="button"
+                onClick={() => handleSaveReview('submitted')}
+                disabled={!goalsMet || !strengths || !improvements}
+                className="w-full py-3 bg-gradient-to-r from-cyan-600 to-indigo-650 hover:from-cyan-500 hover:to-indigo-600 disabled:opacity-45 text-white font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
+              >
+                <Send size={14} /> Submit Final Review
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSaveReview('draft')}
+                className="w-full py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-805 dark:hover:bg-slate-755 text-slate-700 dark:text-slate-200 font-bold rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+              >
+                <Save size={14} /> Save Progress Draft
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    );
+  }
+
+  // If inside active Cycle detail list view
+  if (selectedCycle) {
+    return (
+      <div id="performance-cycle-view" className="space-y-6 animate-fade-in text-left font-sans">
+        {/* Back breadcrumb */}
+        <button
+          onClick={() => setSelectedCycleId(null)}
+          className="flex items-center gap-1.5 text-xs font-bold uppercase text-slate-500 hover:text-cyan-500 tracking-wider transition-colors"
+        >
+          &larr; Back to Evaluation Cycles
+        </button>
+
+        {/* Progress dashboard bar */}
+        {(() => {
+          const stats = getCycleStats(selectedCycle);
+          return (
+            <div className="glass-panel p-6 rounded-2xl border border-slate-205 dark:border-slate-850 bg-white dark:bg-slate-900 space-y-4">
+              <div className="flex justify-between items-start flex-wrap gap-4">
+                <div>
+                  <span className="text-[10px] bg-cyan-155 text-cyan-600 bg-cyan-500/10 px-2.5 py-1 rounded font-bold uppercase">
+                    CYCLE STATE: {selectedCycle.status.toUpperCase()}
+                  </span>
+                  <h3 className="text-xl font-bold text-slate-910 dark:text-white uppercase tracking-wider mt-2.5">
+                    {selectedCycle.name}
+                  </h3>
+                  <p className="text-xs text-slate-500">Evaluation range: {selectedCycle.startDate} to {selectedCycle.endDate}</p>
+                </div>
+                
+                <div className="flex gap-4 text-xs font-black text-right font-mono text-slate-700 dark:text-slate-350">
+                  <div>
+                    <p className="text-[10px] text-slate-500 font-sans tracking-wide">SUBMITTED</p>
+                    <p className="text-lg mt-0.5">{stats.submitted} of {stats.total}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-slate-500 font-sans tracking-wide">SAVED DRAFTS</p>
+                    <p className="text-lg mt-0.5 text-amber-550">{stats.drafts}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Graphical completion percentage meter */}
+              <div className="space-y-1.5 select-none pt-2">
+                <div className="flex justify-between items-center text-[10px] font-bold text-slate-450 uppercase">
+                  <span>Cycle Progress</span>
+                  <span>{stats.percent}% Certified</span>
+                </div>
+                <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-205 dark:border-slate-750">
+                  <div 
+                    className="h-full bg-gradient-to-r from-cyan-500 to-indigo-650 transition-all duration-[1s]"
+                    style={{ width: `${stats.percent}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* Directory reviews roster */}
+        <div className="glass-panel p-6 rounded-2xl border border-slate-205 dark:border-slate-850 bg-white dark:bg-slate-900 space-y-4">
+          <h4 className="font-bold text-sm uppercase tracking-wider text-slate-900 dark:text-white pb-2 border-b border-slate-105 dark:border-slate-855">
+            Operational Staff Directory Under Evaluation
+          </h4>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-slate-50 dark:bg-slate-900/40 text-[10px] text-slate-455 uppercase tracking-widest border-b border-slate-100 dark:border-slate-850 font-extrabold">
+                  <th className="py-3 pl-4">Staff Member</th>
+                  <th className="py-3">Functional Role Department</th>
+                  <th className="py-3">Filing State</th>
+                  <th className="py-3 text-right pr-4">Review Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-850/60 text-xs">
+                {employees.map(emp => {
+                  const status = getEmployeeReviewStatus(emp.id, selectedCycle);
+
+                  return (
+                    <tr key={emp.id} className="hover:bg-slate-50/45 dark:hover:bg-slate-900/30">
+                      <td className="py-3 pl-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-full overflow-hidden border border-slate-100 shrink-0">
+                            {emp.photoUrl ? (
+                              <img src={emp.photoUrl} alt={emp.name} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400 font-bold uppercase text-[11px]">
+                                {emp.name.charAt(0)}
+                              </div>
+                            )}
+                          </div>
+                          <div>
+                            <p className="font-extrabold text-slate-805 dark:text-white uppercase tracking-wide">
+                              {emp.name}
+                            </p>
+                            <p className="text-[10px] text-slate-500 mt-0.5">{emp.title}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3">
+                        <span className="text-[10px] font-bold uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 p-1 px-2.5 rounded border border-slate-205 dark:border-slate-700/60">
+                          {emp.department}
+                        </span>
+                      </td>
+                      <td className="py-3">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-widest ${
+                          status === 'submitted'
+                            ? 'bg-emerald-100 text-emerald-705 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-205'
+                            : status === 'draft'
+                            ? 'bg-amber-100 text-amber-705 dark:bg-amber-0 dark:text-amber-400 border border-amber-205/50'
+                            : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-450'
+                        }`}>
+                          {status === 'submitted' ? 'Filed Audit' : status === 'draft' ? 'Filing Draft' : 'Not Started'}
+                        </span>
+                      </td>
+                      <td className="py-3 text-right pr-4">
+                        <button
+                          onClick={() => handleSelectEmployeeForReview(emp.id)}
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${
+                            status === 'submitted'
+                              ? 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-755 text-slate-705 dark:text-slate-350 border border-slate-205 dark:border-slate-700'
+                              : 'bg-cyan-600 hover:bg-cyan-555 text-white shadow-md active:scale-95'
+                          }`}
+                        >
+                          {status === 'submitted' ? 'Re-edit Review' : status === 'draft' ? 'Resume Draft' : 'Write Review'}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    );
+  }
+
+  // Choose Cycles landing page
+  return (
+    <div id="performance-cycles-workspace" className="space-y-6 animate-fade-in text-left font-sans">
+      <div className="glass-panel p-6 rounded-2xl border border-slate-205 dark:border-slate-850 bg-white dark:bg-slate-900 flex justify-between items-center bg-gradient-to-r from-white via-cyan-55/10 to-white dark:from-slate-900/60 dark:to-slate-900">
+        <div>
+          <h3 className="brand-font text-xl font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <Award className="text-cyan-500" size={20} />
+            Performance Review Cycles Center
+          </h3>
+          <p className="text-xs text-slate-500 mt-1 max-w-[400px]">
+            Manage Q2 corporate evaluations, submit goals compliance audits, and log team productivity standards.
+          </p>
+        </div>
+      </div>
+
+      {/* Roster of review cycles */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {reviewCycles.map(cycle => {
+          const stats = getCycleStats(cycle);
+          const inProgress = cycle.status === 'in_progress';
+
+          return (
+            <div
+              key={cycle.id}
+              id={`cycle-card-${cycle.id}`}
+              onClick={() => handleSelectCycle(cycle.id)}
+              className="glass-panel p-6 rounded-2xl border border-slate-205 dark:border-slate-850 bg-white dark:bg-slate-900 shadow-sm hover:border-cyan-500/50 hover:shadow-md transition-all cursor-pointer select-none group flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                    inProgress
+                      ? 'bg-amber-100 text-amber-705 dark:bg-amber-955/30 dark:text-amber-400 border border-amber-250'
+                      : 'bg-emerald-100 text-emerald-750 dark:bg-emerald-955/30 dark:text-emerald-400 border border-emerald-250'
+                  }`}>
+                    {cycle.status === 'in_progress' ? 'Active Collection' : 'Completed cycle'}
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400 font-semibold uppercase">
+                    Range: {cycle.startDate}
+                  </span>
+                </div>
+
+                <h4 className="font-bold text-lg text-slate-900 dark:text-white uppercase tracking-wide group-hover:text-cyan-500 transition-colors">
+                  {cycle.name}
+                </h4>
+                <p className="text-xs text-slate-500 mt-1">
+                  Covers performance ratings and goals-met logs across workforce.
+                </p>
+              </div>
+
+              {/* Progress rating bar info */}
+              <div className="mt-8 pt-4 border-t border-slate-100 dark:border-slate-850 space-y-2">
+                <div className="flex justify-between items-center text-[10px] font-bold text-slate-450 uppercase mb-1">
+                  <span>Cycle Progress</span>
+                  <span>{stats.percent}% Complete</span>
+                </div>
+                
+                <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-cyan-500 to-indigo-650 transition-all duration-300"
+                    style={{ width: `${stats.percent}%` }}
+                  />
+                </div>
+
+                <div className="flex justify-between items-center text-[10px] text-slate-500 pt-2 font-semibold">
+                  <span>Filed: {stats.submitted} / {stats.total} Employees</span>
+                  <span className="text-cyan-500 flex items-center gap-0.5 font-extrabold uppercase">
+                    Enter Cycle <ChevronRight size={12} />
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+    </div>
+  );
+};

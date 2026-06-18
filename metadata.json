@@ -1,0 +1,10 @@
+{
+  "name": "Remix: Ucan - takamol",
+  "description": "A futuristic B2B platform and business hub for the Iraqi market, featuring AI consultancy and smart document scanning.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

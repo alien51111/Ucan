@@ -1,0 +1,21 @@
+export const iraqGovernorates: string[] = [
+  'Baghdad',
+  'Basra',
+  'Erbil',
+  'Mosul',
+  'Najaf',
+  'Karbala',
+  'Sulaymaniyah',
+  'Duhok',
+  'Anbar',
+  'Babil',
+  'Kirkuk',
+  'Diyala',
+  'Wasit',
+  'Maysan',
+  'Dhi Qar',
+  'Muthanna',
+  'Qadisiyyah',
+  'Saladin',
+  'Halabja'
+];
