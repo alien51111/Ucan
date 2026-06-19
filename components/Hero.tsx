@@ -320,7 +320,7 @@ const Hero: React.FC<HeroProps> = ({ setView }) => {
                 {t('hero.human_centric')}
               </h2>
               <div className="w-24 h-1 bg-gradient-to-r from-cyan-500 to-purple-500 mx-auto mb-8 rounded-full"></div>
-              <p className="text-lg md:text-xl text-slate-250 leading-relaxed font-semibold">
+              <p className="text-lg md:text-xl text-slate-100 leading-relaxed font-semibold">
                 {t('hero.brand_slogan')}
               </p>
             </div>
