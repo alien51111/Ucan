@@ -14,7 +14,7 @@ export const ProfilePreviewCard: React.FC<ProfilePreviewCardProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [pdfGenerating, setPdfGenerating] = useState(false);
-  const { langConfig, lang } = useTranslationStore();
+  const { lang } = useTranslationStore();
   const [expandedSection, setExpandedSection] = useState<{ [key: string]: boolean }>({
     experience: true,
     education: true,

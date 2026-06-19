@@ -346,7 +346,7 @@ const REAL_ARTICLES: BlogPost[] = [
 
 // Combine generated list.
 
-const generateSmartArticles = (): BlogPost[] => {
+const generateSmartArticles = (lang: string): BlogPost[] => {
   const cities = ['Baghdad', 'Basra', 'Mosul', 'Erbil', 'Najaf', 'Kirkuk', 'Karbala', 'Ramadi'];
   const companies = ['Zain Iraq', 'Asiacell', 'Korek', 'Qi Card', 'National Bank of Iraq', 'Sumer Commercial', 'General Electric', 'Siemens', 'Daewoo'];
   const sectors = ['Telecommunications', 'Banking', 'Construction', 'Healthcare', 'Agriculture', 'Education'];
@@ -451,7 +451,7 @@ const Blog: React.FC = () => {
   const { lang } = useTranslationStore();
 
   const allPostsCombined = useMemo(() => {
-    const rawGen = generateSmartArticles();
+    const rawGen = generateSmartArticles(lang);
     const finalGen = rawGen.map((post, idx) => ({
       ...post,
       image: SAFE_IMAGES[idx % SAFE_IMAGES.length]

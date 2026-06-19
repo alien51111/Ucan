@@ -4,9 +4,23 @@ import { iraqGovernorates } from '../../../lib/mock-data/iraqGovernorates';
 import { User, Briefcase, MapPin, Phone, Mail, ToggleLeft, ToggleRight, Sparkles } from 'lucide-react';
 
 export const StepBasicInfo: React.FC = () => {
-  const { draftProfile, updateDraftField } = useProfileDraftStore();
+  const { draftProfile, updateDraftField, cvLanguage } = useProfileDraftStore();
   const [photoInput, setPhotoInput] = useState('');
   const [localError, setLocalError] = useState('');
+
+  // ... (rest of code)
+  
+  // Field labels and placeholders based on cvLanguage
+  const labels = {
+    fullName: cvLanguage === 'ar' ? 'الاسم الكامل *' : 'Full Name *',
+    headline: cvLanguage === 'ar' ? 'المسمى المهني / العنوان *' : 'Professional Headline / Title *',
+    governorate: cvLanguage === 'ar' ? 'المحافظة *' : 'Iraqi Governorate *',
+    phone: cvLanguage === 'ar' ? 'رقم الهاتف' : 'Corporate Mobile Phone Number',
+    visible: cvLanguage === 'ar' ? 'مرئي للشركات الموثوقة' : 'Visible to Verified Companies',
+    // ... etc
+  };
+  // placeholders...
+  // ... update inputs to use dir={cvLanguage === 'ar' ? 'rtl' : 'ltr'} and {labels}
 
   // Preset professional headshots for quick trial!
   const presets = [
@@ -122,20 +136,21 @@ export const StepBasicInfo: React.FC = () => {
           
           {/* Full name entry */}
           <div>
-            <label className="block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider mb-1.5">
-              Full Name *
+            <label className={`block text-xs font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider mb-1.5 ${cvLanguage === 'ar' ? 'text-right' : 'text-left'}`}>
+              {cvLanguage === 'ar' ? 'الاسم الكامل *' : 'Full Name *'}
             </label>
             <div className="relative">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+              <span className={`absolute inset-y-0 ${cvLanguage === 'ar' ? 'right-0 pr-3.5' : 'left-0 pl-3.5'} flex items-center text-slate-400`}>
                 <User size={15} />
               </span>
               <input
                 type="text"
                 required
+                dir={cvLanguage === 'ar' ? 'rtl' : 'ltr'}
                 value={draftProfile.fullName}
                 onChange={(e) => updateDraftField('fullName', e.target.value)}
-                placeholder="e.g. Sarah Al-Baghdadi"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-sm font-semibold"
+                placeholder={cvLanguage === 'ar' ? "مثال: سارة البغدادي" : "e.g. Sarah Al-Baghdadi"}
+                className={`w-full ${cvLanguage === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all text-sm font-semibold`}
               />
             </div>
           </div>

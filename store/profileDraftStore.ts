@@ -1,10 +1,33 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import { UserProfile, Experience, Education, Skill, Certification, Language, PortfolioLink } from '../types/profile';
+
+export interface PublishedProfile {
+  cvLanguage: 'ar' | 'en'
+  fullName: string
+  professionalTitle: string
+  email: string
+  phone: string
+  governorate: string
+  photo: string | null
+  summary: string
+  skills: string[]
+  experience: Experience[]
+  education: Education[]
+  certifications: Certification[]
+  overallScore: number
+  candidateId: string
+  isPublishedToJobs: boolean
+  isPublishedToFreelance: boolean
+  publishedAt: string | null
+}
 
 interface ProfileDraftState {
   currentStep: number;
   visitedSteps: number[]; // Track steps the user has viewed
   draftProfile: UserProfile;
+  cvLanguage: 'ar' | 'en';
+  publishedProfile: PublishedProfile | null;
   
   // Navigation
   setStep: (step: number) => void;
@@ -14,6 +37,9 @@ interface ProfileDraftState {
   
   // Field triggers
   updateDraftField: <K extends keyof UserProfile>(field: K, value: UserProfile[K]) => void;
+  setCvLanguage: (lang: 'ar' | 'en') => void;
+  publishProfile: (destinations: { jobs: boolean, freelance: boolean }) => void;
+  getPublishedProfile: () => PublishedProfile | null;
   
   // Interactive array mutations
   addExperience: (exp: Omit<Experience, 'id'>) => void;
@@ -66,10 +92,40 @@ const emptyProfile: UserProfile = {
   hourlyRate: 20
 };
 
-export const useProfileDraftStore = create<ProfileDraftState>((set, get) => ({
+export const useProfileDraftStore = create<ProfileDraftState>()(persist((set, get) => ({
   currentStep: 1,
   visitedSteps: [1],
   draftProfile: { ...emptyProfile },
+  cvLanguage: 'en',
+  publishedProfile: null,
+
+  setCvLanguage: (lang) => set({ cvLanguage: lang }),
+
+  publishProfile: (destinations) => {
+    const profile = get().draftProfile;
+    const newPublished: PublishedProfile = {
+      cvLanguage: get().cvLanguage,
+      fullName: profile.fullName,
+      professionalTitle: profile.headline,
+      email: profile.email,
+      phone: profile.phone,
+      governorate: profile.location,
+      photo: profile.photoUrl,
+      summary: profile.summary,
+      skills: profile.skills.map(s => s.name),
+      experience: profile.experience,
+      education: profile.education,
+      certifications: profile.certifications,
+      overallScore: profile.completionScore,
+      candidateId: 'CAND-' + profile.fullName.substring(0,3).toUpperCase() + Math.floor(100 + Math.random()*900),
+      isPublishedToJobs: destinations.jobs,
+      isPublishedToFreelance: destinations.freelance,
+      publishedAt: new Date().toISOString()
+    };
+    set({ publishedProfile: newPublished });
+  },
+
+  getPublishedProfile: () => get().publishedProfile,
 
   setStep: (step: number) => {
     if (get().visitedSteps.includes(step) || step <= Math.max(...get().visitedSteps) + 1) {
@@ -361,4 +417,4 @@ export const useProfileDraftStore = create<ProfileDraftState>((set, get) => ({
       }
     }));
   }
-}));
+}), { name: 'profile-draft-storage' }));

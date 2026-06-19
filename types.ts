@@ -77,9 +77,9 @@ export interface ChatMessage {
 
 export interface BlogPost {
   id: string;
-  title: string;
-  excerpt: string;
-  content: string; // Full content for the modal
+  title: string | { en: string; ar: string; };
+  excerpt: string | { en: string; ar: string; };
+  content: string | { en: string; ar: string; };
   category: 'Technology' | 'Finance' | 'Local Business' | 'Global News' | 'Energy';
   region: 'Iraq' | 'MENA' | 'Global';
   author: string;

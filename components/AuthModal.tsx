@@ -34,23 +34,12 @@ const AuthModal: React.FC<AuthModalProps> = ({ onSelectRole }) => {
       border: 'hover:border-purple-500'
     },
     {
-      id: 'SHOP_OWNER',
-      label: lang === 'ar' ? 'صاحب محل أو متجر' : 'Shop Owner',
-      icon: Store,
-      desc: lang === 'ar'
-        ? 'عرض المنتجات التجارية، تسيير المخازن، والوصول لشريحة زبائن أوسع.'
-        : 'List products, manage inventory, and reach more buyers.',
-      color: 'text-pink-500',
-      bg: 'bg-pink-100 dark:bg-pink-900/30',
-      border: 'hover:border-pink-500'
-    },
-    {
       id: 'BUSINESS_OWNER',
       label: lang === 'ar' ? 'مزود خدمة محلي' : 'Service Provider',
       icon: Briefcase,
       desc: lang === 'ar'
-        ? 'إدارة المطاعم، المقاولات، الخدمات القانونية أو المحاسبية والتوظيف.'
-        : 'Restaurant, Legal, or Accounting. Manage services & hiring.',
+        ? 'إدارة الخدمات (مطاعم، قانون، محاسبة)، التوظيف، وإدارة المشاريع.'
+        : 'Manage restaurant, legal, or accounting services, and hiring.',
       color: 'text-orange-500',
       bg: 'bg-orange-100 dark:bg-orange-900/30',
       border: 'hover:border-orange-500'

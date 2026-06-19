@@ -13,20 +13,24 @@ interface Props {
 
 const FreelanceMarket: React.FC<Props> = ({ userRole }) => {
   const { lang } = useTranslationStore();
+  const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
 
   const getSubtitle = () => {
     if (userRole === 'FREELANCER') {
-      return lang === 'ar' 
-        ? 'تصفّح العروض المتاحة، قدّم اقتراحاتك المهنية، وتابع تسليم المشاريع النشطة.'
-        : 'Browse open bids, submit proposals, and monitor active deliverables.';
+      return t(
+        'تصفّح العروض المتاحة، قدّم اقتراحاتك المهنية، وتابع تسليم المشاريع النشطة.',
+        'Browse open bids, submit proposals, and monitor active deliverables.'
+      );
     } else if (userRole === 'COMPANY') {
-      return lang === 'ar'
-        ? 'أدر منشورات مشاريعك، تصفح المتقدمين المستقلين، وتتبع تسليم معايير العمل والمراحل بنجاح.'
-        : 'Manage your postings, review candidates, track milestone delivery, and complete projects.';
+      return t(
+        'أدر منشورات مشاريعك، تصفح المتقدمين المستقلين، وتتبع تسليم معايير العمل والمراحل بنجاح.',
+        'Manage your postings, review candidates, track milestone delivery, and complete projects.'
+      );
     } else {
-      return lang === 'ar'
-        ? 'تواصل مع أفضل المواهب والخبراء وباشر في اقتناص الفرص والمشاريع المفتوحة.'
-        : 'Connect with independent contractor talent and enterprise RFP opportunities.';
+      return t(
+        'تواصل مع أفضل المواهب والخبراء وباشر في اقتناص الفرص والمشاريع المفتوحة.',
+        'Connect with independent contractor talent and enterprise RFP opportunities.'
+      );
     }
   };
 
@@ -66,19 +70,19 @@ const FreelanceMarket: React.FC<Props> = ({ userRole }) => {
             <AlertCircle size={32} />
           </div>
           <h3 className="text-xl font-black text-slate-900 dark:text-white">
-            {lang === 'ar' ? 'منطقة مقيدة بالحساب المهني' : 'Role Restricted Area'}
+            {t('منطقة مقيدة بالحساب المهني', 'Role Restricted Area')}
           </h3>
           <p className="text-sm text-slate-500 leading-relaxed">
-            {lang === 'ar' ? (
-              <>هذا القسم مخصص حصرياً للمستقلين وممثلي الشركات. نوع الحساب الحالي الخاص بك هو <strong className="text-cyan-500">{userRole.replace('_', ' ')}</strong>.</>
-            ) : (
-              <>This section is for Freelancers and Companies only. Your current ecosystem role is set to <strong className="text-cyan-500">{userRole.replace('_', ' ')}</strong>.</>
+            {t(
+                <>هذا القسم مخصص حصرياً للمستقلين وممثلي الشركات. نوع الحساب الحالي الخاص بك هو <strong className="text-cyan-500">{userRole.replace('_', ' ')}</strong>.</>,
+                <>This section is for Freelancers and Companies only. Your current ecosystem role is set to <strong className="text-cyan-500">{userRole.replace('_', ' ')}</strong>.</>
             )}
           </p>
           <p className="text-xs text-slate-400">
-            {lang === 'ar' 
-              ? 'يرجى الضغط على القائمة العلوية واختيار حساب مستقل أو شركة للتفاعل مع منصة المشاريع الحرة.'
-              : 'Please press the settings dropdown to choose your platform role to act as a Freelance Professional or Hiring Enterprise.'}
+            {t(
+              'يرجى الضغط على القائمة العلوية واختيار حساب مستقل أو شركة للتفاعل مع منصة المشاريع الحرة.',
+              'Please press the settings dropdown to choose your platform role to act as a Freelance Professional or Hiring Enterprise.'
+            )}
           </p>
         </div>
       );
@@ -86,10 +90,10 @@ const FreelanceMarket: React.FC<Props> = ({ userRole }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 overflow-x-hidden pt-12 text-start">
+    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-slate-50 dark:bg-slate-950 overflow-x-hidden pt-12 text-start">
       {/* Universal Floating Image Hero Treatment */}
       <FloatingImageHero 
-        title={lang === 'ar' ? "منصة سوق المشاريع الحرة" : "PROJECT MARKETPLACE"}
+        title={t("سوق المشاريع الحرة", "PROJECT MARKETPLACE")}
         subtitle={getSubtitle()}
         images={heroImages}
       />

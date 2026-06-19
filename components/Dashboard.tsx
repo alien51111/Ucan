@@ -322,12 +322,12 @@ const CandidateDashboard: React.FC<{
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-start animate-fade-in">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-start animate-fade-in" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       {/* 1. CV COMPLETENESS MAIN PANEL (Span 2) */}
       <div className="lg:col-span-2 space-y-6">
         {pdfDownloaded && (
           <div className="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 p-4 rounded-xl flex items-center gap-2 mb-2 font-medium">
-            <CheckCircle2 size={16} />
+            <CheckCircle size={16} />
             <span>{lang === 'ar' ? 'تم تنزيل نسخة الـ PDF بنجاح لملف السيرة!' : 'PDF Profile downloaded successfully to local device!'}</span>
           </div>
         )}
@@ -1277,10 +1277,10 @@ const Dashboard: React.FC<DashboardProps> = ({
         {/* 1. Sub-Navigation */}
         <div className="flex overflow-x-auto pb-2 gap-2 border-b border-slate-200 dark:border-slate-800">
           {[
-            { id: "EXECUTIVE", label: "Executive View", icon: Activity },
-            { id: "HR", label: "Talent & HR", icon: Users },
-            { id: "SALES", label: "Sales & Pipeline", icon: DollarSign },
-            { id: "OPS", label: "Operations", icon: Truck },
+            { id: "EXECUTIVE", label: t('executive_dashboard.tab_executive'), icon: Activity },
+            { id: "HR", label: t('executive_dashboard.tab_talent'), icon: Users },
+            { id: "SALES", label: t('executive_dashboard.tab_sales'), icon: DollarSign },
+            { id: "OPS", label: t('executive_dashboard.tab_operations'), icon: Truck },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -1350,21 +1350,21 @@ const Dashboard: React.FC<DashboardProps> = ({
               {activeTab === "EXECUTIVE" && (
                 <>
                   <StatCard
-                    title="Total Revenue"
+                    title={t("executive_dashboard.total_revenue")}
                     value="$24.5k"
                     change="+12.5%"
                     icon={DollarSign}
                     colorClass="text-green-500"
-                    context="Driven by B2B expansion"
+                    context={t("executive_dashboard.b2b_driven")}
                     onClick={() => setInternalView("FINANCE_DEEP")}
                   />
                   <StatCard
-                    title="Net Profit Margin"
+                    title={t("executive_dashboard.net_profit")}
                     value="22%"
                     change="+1.2%"
                     icon={TrendingUp}
                     colorClass="text-blue-500"
-                    context="OpEx reduced by 5%"
+                    context={t("executive_dashboard.opex_reduced")}
                     onClick={() => setInternalView("FINANCE_DEEP")}
                   />
                   <StatCard
@@ -1675,11 +1675,10 @@ const Dashboard: React.FC<DashboardProps> = ({
             <div className="glass-panel rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
               <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center">
                 <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <AlertTriangle size={16} className="text-orange-500" /> Action
-                  Center
+                  <AlertTriangle size={16} className="text-orange-500" /> {t('executive_dashboard.action_center')}
                 </h3>
                 <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  4 URGENT
+                  4 {t('executive_dashboard.urgent')}
                 </span>
               </div>
 

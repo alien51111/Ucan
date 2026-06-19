@@ -1,6 +1,7 @@
 import React from 'react';
 import { UserProfile } from '../../types/profile';
 import { Sparkles, CheckCircle, AlertCircle } from 'lucide-react';
+import { useTranslationStore } from '../../store/translationStore';
 
 interface CompletionMeterProps {
   profile: UserProfile;
@@ -13,39 +14,41 @@ export const CompletionMeter: React.FC<CompletionMeterProps> = ({
   className = '', 
   compact = false 
 }) => {
+  const { lang } = useTranslationStore();
+  const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   const score = profile.completionScore;
 
   // Let's figure out specific helpful nudge text based on incomplete items:
   const getNudgeText = (): { text: string; action: string } => {
     if (!profile.fullName.trim() || !profile.headline.trim()) {
       return { 
-        text: 'Set up your name and professional headline to claim your identity.', 
-        action: 'Basic Info is empty (+20%)' 
+        text: t('قم بإعداد اسمك وعنوانك المهني للمطالبة بهويتك.', 'Set up your name and professional headline to claim your identity.'), 
+        action: t('بيانات أساسية فارغة (+20%)', 'Basic Info is empty (+20%)') 
       };
     }
     if (profile.summary.trim().length < 100) {
       return { 
-        text: `Write ${Math.max(10, 100 - profile.summary.trim().length)} more characters in your professional summary to engage recruiters.`, 
-        action: 'Write Summary (+10%)' 
+        text: t(`اكتب ${Math.max(10, 100 - profile.summary.trim().length)} حرفاً إضافيًا في ملخصك المهني لجذب جهات التوظيف.`, `Write ${Math.max(10, 100 - profile.summary.trim().length)} more characters in your professional summary to engage recruiters.`), 
+        action: t('اكتب ملخصاً (+10%)', 'Write Summary (+10%)') 
       };
     }
     if (profile.experience.length === 0) {
       return { 
-        text: 'Recruiters prioritize search results with experience. Add your current or past role.', 
-        action: 'Add Work Experience (+20%)' 
+        text: t('تعطي جهات التوظيف الأولوية لنتائج البحث التي تحتوي على خبرة. أضف دورك الحالي أو السابق.', 'Recruiters prioritize search results with experience. Add your current or past role.'), 
+        action: t('أضف خبرة عمل (+20%)', 'Add Work Experience (+20%)') 
       };
     }
     if (profile.skills.length < 5) {
       const remaining = 5 - profile.skills.length;
       return { 
-        text: `Add ${remaining} more skill${remaining > 1 ? 's' : ''} to unlock AI matchmaking criteria.`, 
-        action: 'Select Skills (+20%)' 
+        text: t(`أضف ${remaining} مهارة ${remaining > 1 ? 'إضافية' : ''} لفتح معايير المطابقة بالذكاء الاصطناعي.`, `Add ${remaining} more skill${remaining > 1 ? 's' : ''} to unlock AI matchmaking criteria.`), 
+        action: t('اختر مهارات (+20%)', 'Select Skills (+20%)') 
       };
     }
     if (profile.education.length === 0) {
       return { 
-        text: 'Add your university degree or diplomatic academic background.', 
-        action: 'Add Education (+10%)' 
+        text: t('أضف شهادتك الجامعية أو خلفيتك الأكاديمية.', 'Add your university degree or diplomatic academic background.'), 
+        action: t('أضف تعليم (+10%)', 'Add Education (+10%)') 
       };
     }
     const hasCert = profile.certifications.length >= 1;
@@ -54,19 +57,19 @@ export const CompletionMeter: React.FC<CompletionMeterProps> = ({
     ) || profile.languages.length > 1;
     if (!hasCert && !hasLangBeyondDefault) {
       return { 
-        text: 'Verify your Iraqi market expertise or add English/Kurdish proficiency details.', 
-        action: 'Add Certificate or Language (+10%)' 
+        text: t('تحقق من خبرتك في السوق العراقي أو أضف إجادة اللغة الإنجليزية/الكردية.', 'Verify your Iraqi market expertise or add English/Kurdish proficiency details.'), 
+        action: t('أضف شهادة أو لغة (+10%)', 'Add Certificate or Language (+10%)') 
       };
     }
     if (profile.portfolioLinks.length === 0 && !profile.portfolioFileName) {
       return { 
-        text: 'Attach a portfolio PDF or insert external work links.', 
-        action: 'Add Portfolio Details (+10%)' 
+        text: t('أرفق ملف أعمال (PDF) أو أضف روابط أعمال خارجية.', 'Attach a portfolio PDF or insert external work links.'), 
+        action: t('أضف تفاصيل الأعمال (+10%)', 'Add Portfolio Details (+10%)') 
       };
     }
     return { 
-      text: 'Your profile looks pristine! You are ready to stand out in Iraq\'s primary labor-market.', 
-      action: 'Profile 100% Complete' 
+      text: t('ملفك الشخصي يبدو بحالة ممتازة! أنت جاهز للتميز في سوق العمل العراقي.', 'Your profile looks pristine! You are ready to stand out in Iraq\'s primary labor-market.'), 
+      action: t('الملف مكتمل 100%', 'Profile 100% Complete') 
     };
   };
 
@@ -183,16 +186,16 @@ export const CompletionMeter: React.FC<CompletionMeterProps> = ({
             'bg-emerald-100 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400'
           }`}>
             {score < 40 ? <AlertCircle size={12} /> : <CheckCircle size={12} />}
-            {score < 40 ? 'Beginner Draft' : score < 70 ? 'Recruiting Light' : 'Interview Ready'}
+            {score < 40 ? t('مسودة مبتدئ', 'Beginner Draft') : score < 70 ? t('تجنيد خفيف', 'Recruiting Light') : t('جاهز للمقابلة', 'Interview Ready')}
           </span>
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Next Level: <span className="text-cyan-500 font-bold">{nudge.action}</span>
+            {t('المستوى التالي:', 'Next Level:')} <span className="text-cyan-500 font-bold">{nudge.action}</span>
           </span>
         </div>
         
         <h4 className="font-bold text-slate-800 dark:text-slate-100 text-sm mb-1 flex items-center justify-center md:justify-start gap-1.5">
           <Sparkles className="text-cyan-500" size={16} />
-          AI Profile Optimizer Coach
+          {t('مدرب تحسين الملف الشخصي بالذكاء الاصطناعي', 'AI Profile Optimizer Coach')}
         </h4>
         <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed md:max-w-xl">
           {nudge.text}
@@ -201,7 +204,10 @@ export const CompletionMeter: React.FC<CompletionMeterProps> = ({
         {score < 70 && (
           <div className="mt-3 text-xs bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 rounded-lg p-2.5 flex items-start gap-2 max-w-xl">
             <AlertCircle size={14} className="shrink-0 mt-0.5" />
-            <span>Companies are <strong>3.5x more likely</strong> to reach candidates with scores above 75%. Add certifications or skills to bridge the gap!</span>
+            <span>{t(
+              <>الشركات أكثر عرضة بـ <strong>3.5 مرة</strong> للوصول إلى المرشحين الذين تزيد درجاتهم عن 75%. أضف شهادات أو مهارات لسد الفجوة!</>,
+              <>Companies are <strong>3.5x more likely</strong> to reach candidates with scores above 75%. Add certifications or skills to bridge the gap!</>
+            )}</span>
           </div>
         )}
       </div>

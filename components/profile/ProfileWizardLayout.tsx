@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useProfileDraftStore } from '../../store/profileDraftStore';
+import { PublishConfirmModal } from './PublishConfirmModal';
 import { StepProgressBar } from './StepProgressBar';
 import { CompletionMeter } from './CompletionMeter';
 import { StepBasicInfo } from './steps/StepBasicInfo';
@@ -9,7 +10,7 @@ import { StepEducation } from './steps/StepEducation';
 import { StepSkills } from './steps/StepSkills';
 import { StepCertLanguages } from './steps/StepCertLanguages';
 import { StepPortfolioReview } from './steps/StepPortfolioReview';
-import { ArrowLeft, ArrowRight, Save, CheckSquare, Sparkles, LogOut, FileText, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Save, CheckSquare, Sparkles, LogOut, FileText, Send, Languages } from 'lucide-react';
 
 interface ProfileWizardLayoutProps {
   onBackToApp: () => void;
@@ -26,6 +27,9 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
     currentStep, 
     visitedSteps, 
     draftProfile, 
+    cvLanguage,
+    setCvLanguage,
+    publishProfile,
     nextStep, 
     prevStep, 
     loadSampleProfile, 
@@ -33,13 +37,12 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
   } = useProfileDraftStore();
 
   const [toastMessage, setToastMessage] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Validate step required elements
   const isStepValid = () => {
     if (currentStep === 1) {
       return draftProfile.fullName.trim() !== '' && draftProfile.headline.trim() !== '';
     }
-    // Remaining steps are optional/guided soft caps
     return true;
   };
 
@@ -49,7 +52,13 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
   };
 
   const handlePublish = () => {
-    showToast('🚀 Profile published successfully! Viewing your public CV card...');
+    setIsModalOpen(true);
+  };
+
+  const performPublish = (destinations: { jobs: boolean; freelance: boolean }) => {
+    setIsModalOpen(false);
+    publishProfile(destinations);
+    showToast('🚀 Profile published successfully!');
     setTimeout(() => {
       onPublish(draftProfile);
     }, 1000);
@@ -74,8 +83,8 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 md:py-12 mt-16 animate-fade-in relative">
+      <PublishConfirmModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onConfirm={performPublish} cvLanguage={cvLanguage} />
       
-      {/* Visual Success Toaster Notification banner */}
       {toastMessage && (
         <div className="fixed top-20 right-4 z-[100] bg-slate-900 border border-cyan-500/30 text-white font-bold p-4 rounded-xl shadow-xl flex items-center gap-2 animate-bounce dark:neon-glow text-sm">
           <Sparkles className="text-cyan-400" size={16} />
@@ -97,8 +106,22 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
           </div>
         </div>
 
-        <div className="flex gap-2 w-full md:w-auto">
-          {/* Preset loader for fast trial */}
+        <div className="flex gap-2 w-full md:w-auto items-center">
+            {/* CV Language Selector */}
+            <div className="flex flex-col gap-1 mr-4">
+                <span className="text-[10px] text-slate-400 uppercase tracking-widest leading-none">CV Language</span>
+                <div className="flex gap-1">
+                    <button 
+                        onClick={() => setCvLanguage('ar')}
+                        className={`px-3 py-1 text-[10px] font-bold rounded-full border transition-all ${cvLanguage === 'ar' ? 'bg-cyan-500 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-500'}`}
+                    >🇮🇶 عربي</button>
+                    <button 
+                         onClick={() => setCvLanguage('en')}
+                         className={`px-3 py-1 text-[10px] font-bold rounded-full border transition-all ${cvLanguage === 'en' ? 'bg-cyan-500 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-500'}`}
+                    >🇬🇧 English</button>
+                </div>
+            </div>
+
           <button
             type="button"
             onClick={loadSampleProfile}
@@ -134,7 +157,7 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
         
         {/* Main Step container layout */}
         <div className="lg:col-span-3 space-y-6">
-          <div className="glass-panel p-6 md:p-8 rounded-3xl border border-white/10 shadow-lg min-h-[440px] flex flex-col justify-between">
+          <div className="glass-panel p-6 md:p-8 rounded-3xl border border-white/10 shadow-lg min-h-[440px] flex flex-col justify-between" dir={cvLanguage === 'ar' ? 'rtl' : 'ltr'}>
             
             {/* Step form controls content render */}
             <div className="flex-1 pb-6">
@@ -157,7 +180,6 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
                 Back
               </button>
 
-              {/* Step 1 incomplete error checker nudge */}
               {currentStep === 1 && !isStepValid() && (
                 <span className="text-[10px] text-red-500 font-bold uppercase tracking-widest leading-none text-center">
                   ⚠️ Full name & professional headline required to proceed!
@@ -249,9 +271,7 @@ export const ProfileWizardLayout: React.FC<ProfileWizardLayoutProps> = ({
             </ul>
           </div>
         </div>
-
       </div>
-
     </div>
   );
 };

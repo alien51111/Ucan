@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { Plus, Users, DollarSign, Clock, ChevronRight, X, Calendar, AlertCircle, ArrowLeft, CheckCircle2, Circle, Star, MessageSquare } from 'lucide-react';
 import { useFreelanceStore } from '../../store/freelanceStore';
+import { useTranslationStore } from '../../store/translationStore';
 import { Project, Proposal, Milestone } from '../../lib/mock-data/freelanceMarket';
 import { MOCK_FREELANCERS } from '../../lib/mock-data/freelancers';
 import FreelancersListView from './FreelancersListView';
 
 const CompanyProjectMarketPanel: React.FC = () => {
+  const { lang } = useTranslationStore();
+  const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   const { projects, postProject } = useFreelanceStore();
   const [activeTab, setActiveTab] = useState<'my_posted_projects' | 'freelancers'>('my_posted_projects');
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
@@ -85,7 +88,7 @@ const CompanyProjectMarketPanel: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div dir={lang === 'ar' ? 'rtl' : 'ltr'} className="space-y-6">
       
       {/* Horizontal Sub-nav (My Posted Projects | Freelancers) + "+ Post New Project" Action button */}
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800 gap-4">
@@ -100,7 +103,7 @@ const CompanyProjectMarketPanel: React.FC = () => {
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
             }`}
           >
-            My Posted Projects
+            {t('مشاريعي المنشورة', 'My Posted Projects')}
           </button>
           
           <button
@@ -112,7 +115,7 @@ const CompanyProjectMarketPanel: React.FC = () => {
                 : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
             }`}
           >
-            Freelancers
+            {t('المستقلون', 'Freelancers')}
           </button>
         </div>
 
@@ -123,7 +126,7 @@ const CompanyProjectMarketPanel: React.FC = () => {
             className="flex items-center justify-center gap-2 px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold rounded-full hover:shadow-lg transition-all active:scale-95 text-xs self-start md:self-auto"
           >
             <Plus size={16} />
-            Post New Project
+            {t('نشر مشروع جديد', 'Post New Project')}
           </button>
         )}
       </div>

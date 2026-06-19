@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, Award, Star, ListChecks, CheckCircle2, Save, Send, ChevronRight, User } from 'lucide-react';
 import { Employee, ReviewCycle, PerformanceReview } from '../../../types/hr';
+import { useTranslationStore } from '../../../store/translationStore';
 
 interface PerformanceViewProps {
   employees: Employee[];
@@ -13,6 +14,8 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
   reviewCycles,
   onSavePerformanceReview,
 }) => {
+  const { lang } = useTranslationStore();
+  const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   // Navigation states
   const [selectedCycleId, setSelectedCycleId] = useState<string | null>(null);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
@@ -101,13 +104,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
   // If inside individual review form view
   if (selectedCycle && selectedEmployee) {
     return (
-      <div id="performance-form-view" className="space-y-6 animate-fade-in text-left">
+      <div id="performance-form-view" dir={lang === 'ar' ? 'rtl' : 'ltr'} className="space-y-6 animate-fade-in text-start">
         {/* Breadcrumb back */}
         <button
           onClick={() => setSelectedEmployeeId(null)}
           className="flex items-center gap-1.5 text-xs font-bold uppercase text-slate-500 hover:text-cyan-500 tracking-wider transition-colors"
         >
-          &larr; Back to Cycle: {selectedCycle.name}
+          {lang === 'ar' ? '→' : '←'} {t('العودة إلى الدورة:', 'Back to Cycle:')} {selectedCycle.name}
         </button>
 
         {/* Form header detail */}
@@ -135,7 +138,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
           
           <div className="text-right sm:block hidden">
             <span className="text-[10px] font-black tracking-widest bg-slate-100/90 dark:bg-slate-800 px-3 py-1.5 rounded uppercase border border-slate-205">
-              Cycle: {selectedCycle.name}
+              {t('الدورة:', 'Cycle:')} {selectedCycle.name}
             </span>
           </div>
         </div>
@@ -255,13 +258,13 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
   // If inside active Cycle detail list view
   if (selectedCycle) {
     return (
-      <div id="performance-cycle-view" className="space-y-6 animate-fade-in text-left font-sans">
+      <div id="performance-cycle-view" dir={lang === 'ar' ? 'rtl' : 'ltr'} className="space-y-6 animate-fade-in text-start font-sans">
         {/* Back breadcrumb */}
         <button
           onClick={() => setSelectedCycleId(null)}
           className="flex items-center gap-1.5 text-xs font-bold uppercase text-slate-500 hover:text-cyan-500 tracking-wider transition-colors"
         >
-          &larr; Back to Evaluation Cycles
+          {lang === 'ar' ? '→' : '←'} {t('العودة إلى دورات التقييم', 'Back to Evaluation Cycles')}
         </button>
 
         {/* Progress dashboard bar */}
@@ -318,11 +321,11 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50 dark:bg-slate-900/40 text-[10px] text-slate-455 uppercase tracking-widest border-b border-slate-100 dark:border-slate-850 font-extrabold">
-                  <th className="py-3 pl-4">Staff Member</th>
-                  <th className="py-3">Functional Role Department</th>
-                  <th className="py-3">Filing State</th>
-                  <th className="py-3 text-right pr-4">Review Action</th>
+                <tr className="bg-slate-50 dark:bg-slate-900/40 text-[10px] text-slate-455 uppercase tracking-widest border-b border-slate-100 dark:border-slate-850 font-extrabold text-start">
+                  <th className="py-3 pl-4">{t('الموظف', 'Staff Member')}</th>
+                  <th className="py-3">{t('القسم والدور الوظيفي', 'Functional Role Department')}</th>
+                  <th className="py-3">{t('حالة التقديم', 'Filing State')}</th>
+                  <th className={`py-3 ${lang === 'ar' ? 'text-start pr-4' : 'text-end pr-4'}`}>{t('إجراء المراجعة', 'Review Action')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-850/60 text-xs">
@@ -363,10 +366,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
                             ? 'bg-amber-100 text-amber-705 dark:bg-amber-0 dark:text-amber-400 border border-amber-205/50'
                             : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-450'
                         }`}>
-                          {status === 'submitted' ? 'Filed Audit' : status === 'draft' ? 'Filing Draft' : 'Not Started'}
+                          {status === 'submitted' ? t('تم تقديم المراجعة', 'Filed Audit') : status === 'draft' ? t('مسودة قيد التقديم', 'Filing Draft') : t('لم يبدأ', 'Not Started')}
                         </span>
                       </td>
-                      <td className="py-3 text-right pr-4">
+                      <td className={`py-3 ${lang === 'ar' ? 'text-start pr-4' : 'text-end pr-4'}`}>
                         <button
                           onClick={() => handleSelectEmployeeForReview(emp.id)}
                           className={`px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-all ${
@@ -375,7 +378,7 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
                               : 'bg-cyan-600 hover:bg-cyan-555 text-white shadow-md active:scale-95'
                           }`}
                         >
-                          {status === 'submitted' ? 'Re-edit Review' : status === 'draft' ? 'Resume Draft' : 'Write Review'}
+                          {status === 'submitted' ? t('إعادة تحرير المراجعة', 'Re-edit Review') : status === 'draft' ? t('استئناف المسودة', 'Resume Draft') : t('كتابة المراجعة', 'Write Review')}
                         </button>
                       </td>
                     </tr>
@@ -425,10 +428,10 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
                       ? 'bg-amber-100 text-amber-705 dark:bg-amber-955/30 dark:text-amber-400 border border-amber-250'
                       : 'bg-emerald-100 text-emerald-750 dark:bg-emerald-955/30 dark:text-emerald-400 border border-emerald-250'
                   }`}>
-                    {cycle.status === 'in_progress' ? 'Active Collection' : 'Completed cycle'}
+                    {cycle.status === 'in_progress' ? t('جمع نشط', 'Active Collection') : t('دورة مكتملة', 'Completed cycle')}
                   </span>
                   <span className="text-[10px] font-mono text-slate-400 font-semibold uppercase">
-                    Range: {cycle.startDate}
+                    {t('النطاق:', 'Range:')} {cycle.startDate}
                   </span>
                 </div>
 
@@ -436,15 +439,15 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
                   {cycle.name}
                 </h4>
                 <p className="text-xs text-slate-500 mt-1">
-                  Covers performance ratings and goals-met logs across workforce.
+                  {t('يغطي تقييمات الأداء وسجلات تحقيق الأهداف عبر القوى العاملة.', 'Covers performance ratings and goals-met logs across workforce.')}
                 </p>
               </div>
 
               {/* Progress rating bar info */}
               <div className="mt-8 pt-4 border-t border-slate-100 dark:border-slate-850 space-y-2">
                 <div className="flex justify-between items-center text-[10px] font-bold text-slate-450 uppercase mb-1">
-                  <span>Cycle Progress</span>
-                  <span>{stats.percent}% Complete</span>
+                  <span>{t('تقدم الدورة', 'Cycle Progress')}</span>
+                  <span>{stats.percent}% {t('مكتمل', 'Complete')}</span>
                 </div>
                 
                 <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -455,9 +458,9 @@ export const PerformanceView: React.FC<PerformanceViewProps> = ({
                 </div>
 
                 <div className="flex justify-between items-center text-[10px] text-slate-500 pt-2 font-semibold">
-                  <span>Filed: {stats.submitted} / {stats.total} Employees</span>
+                  <span>{t('تم التقديم:', 'Filed:')} {stats.submitted} / {stats.total} {t('موظف', 'Employees')}</span>
                   <span className="text-cyan-500 flex items-center gap-0.5 font-extrabold uppercase">
-                    Enter Cycle <ChevronRight size={12} />
+                    {t('دخول الدورة', 'Enter Cycle')} <ChevronRight size={12} />
                   </span>
                 </div>
               </div>
