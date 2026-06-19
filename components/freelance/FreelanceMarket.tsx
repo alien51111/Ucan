@@ -2,16 +2,18 @@ import React from 'react';
 import { useFreelanceStore } from '../../store/freelanceStore';
 import FloatingImageHero, { FloatingImage } from '../FloatingImageHero';
 import { Briefcase, Users, AlertCircle } from 'lucide-react';
-import { UserRole } from '../../types';
+import { UserRole, ViewState } from '../../types';
 import FreelancerProjectMarketPanel from './FreelancerProjectMarketPanel';
 import CompanyProjectMarketPanel from './CompanyProjectMarketPanel';
 import { useTranslationStore } from '../../store/translationStore';
 
 interface Props {
   userRole: UserRole;
+  setView: (view: ViewState) => void;
+  setSelectedCompanyId: (id: string | null) => void;
 }
 
-const FreelanceMarket: React.FC<Props> = ({ userRole }) => {
+const FreelanceMarket: React.FC<Props> = ({ userRole, setView, setSelectedCompanyId }) => {
   const { lang } = useTranslationStore();
   const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
 
@@ -60,7 +62,7 @@ const FreelanceMarket: React.FC<Props> = ({ userRole }) => {
 
   const renderMarketplaceContent = () => {
     if (userRole === 'FREELANCER') {
-      return <FreelancerProjectMarketPanel />;
+      return <FreelancerProjectMarketPanel setView={setView} setSelectedCompanyId={setSelectedCompanyId} />;
     } else if (userRole === 'COMPANY') {
       return <CompanyProjectMarketPanel />;
     } else {

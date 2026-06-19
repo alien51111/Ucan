@@ -39,7 +39,6 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
       case 'JOB_HUNTER': return <UserCircle size={16} />;
       case 'SHOP_OWNER': return <Store size={16} />;
       case 'FREELANCER': return <PenTool size={16} />;
-      case 'BUSINESS_OWNER': return <Briefcase size={16} />;
       default: return <UserCircle size={16} />;
     }
   };
@@ -50,7 +49,6 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
       case 'JOB_HUNTER': return t('common.job_hunter');
       case 'SHOP_OWNER': return t('common.shop_owner');
       case 'FREELANCER': return t('common.freelancer_role');
-      case 'BUSINESS_OWNER': return t('common.business_owner');
       default: return t('common.guest');
     }
   };
@@ -61,7 +59,6 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
       case 'JOB_HUNTER': return 'bg-cyan-600';
       case 'SHOP_OWNER': return 'bg-pink-600';
       case 'FREELANCER': return 'bg-purple-600';
-      case 'BUSINESS_OWNER': return 'bg-orange-600';
       default: return 'bg-slate-600';
     }
   };

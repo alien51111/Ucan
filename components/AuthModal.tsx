@@ -34,17 +34,6 @@ const AuthModal: React.FC<AuthModalProps> = ({ onSelectRole }) => {
       border: 'hover:border-purple-500'
     },
     {
-      id: 'BUSINESS_OWNER',
-      label: lang === 'ar' ? 'مزود خدمة محلي' : 'Service Provider',
-      icon: Briefcase,
-      desc: lang === 'ar'
-        ? 'إدارة الخدمات (مطاعم، قانون، محاسبة)، التوظيف، وإدارة المشاريع.'
-        : 'Manage restaurant, legal, or accounting services, and hiring.',
-      color: 'text-orange-500',
-      bg: 'bg-orange-100 dark:bg-orange-900/30',
-      border: 'hover:border-orange-500'
-    },
-    {
       id: 'COMPANY',
       label: lang === 'ar' ? 'ممثّل شركة أو منشأة' : 'Company / Enterprise',
       icon: Building2,

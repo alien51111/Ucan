@@ -134,7 +134,7 @@ const MainApp: React.FC = () => {
   const handleRoleSelect = (role: UserRole) => {
     setUserRole(role);
     // Logic: Default view based on role
-    if (role === 'JOB_HUNTER' || role === 'FREELANCER' || role === 'SHOP_OWNER' || role === 'BUSINESS_OWNER') {
+    if (role === 'JOB_HUNTER' || role === 'FREELANCER' || role === 'SHOP_OWNER') {
       setViewAndPath(ViewState.DASHBOARD);
     } else if (role === 'COMPANY') {
       const path = window.location.pathname;

@@ -66,7 +66,8 @@ export enum ViewState {
   TRAINING_CATALOG = 'TRAINING_CATALOG',
   TRAINING_COURSE = 'TRAINING_COURSE',
   TRAINING_MY_LEARNING = 'TRAINING_MY_LEARNING',
-  FREELANCE = 'FREELANCE'
+  FREELANCE = 'FREELANCE',
+  COMPANY_PAGE = 'COMPANY_PAGE'
 }
 
 export interface ChatMessage {
@@ -96,5 +97,4 @@ export type UserRole =
   | 'SHOP_OWNER'       // Lists products, retail focus
   | 'COMPANY'          // Hires, B2B contracts, Export/Import items
   | 'JOB_HUNTER'       // Seeker
-  | 'BUSINESS_OWNER'   // Service Providers (Restaurant, Legal, Accounting)
   | 'GUEST';

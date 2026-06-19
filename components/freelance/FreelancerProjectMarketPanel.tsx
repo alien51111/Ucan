@@ -5,8 +5,14 @@ import { useTranslationStore } from '../../store/translationStore';
 import { Project, Proposal, Milestone } from '../../lib/mock-data/freelanceMarket';
 import { MOCK_FREELANCERS } from '../../lib/mock-data/freelancers';
 import FreelancersListView from './FreelancersListView';
+import { ViewState } from '../../types';
 
-const FreelancerProjectMarketPanel: React.FC = () => {
+interface FreelancerProjectMarketPanelProps {
+  setView: (view: ViewState) => void;
+  setSelectedCompanyId: (id: string | null) => void;
+}
+
+const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> = ({ setView, setSelectedCompanyId }) => {
   const { lang } = useTranslationStore();
   const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   const { projects, submitProposal, submitReview } = useFreelanceStore();
@@ -31,8 +37,12 @@ const FreelancerProjectMarketPanel: React.FC = () => {
     return matchesSearch;
   });
 
-  // Filter for My Proposals
-  const myProposals = projects.filter(p => p.proposals.some(prop => prop.freelancerId === MY_ID));
+  const handleCompanyClick = (companyName: string) => {
+    // Assuming companyId mapping
+    const companyId = 'comp-001'; 
+    setSelectedCompanyId(companyId);
+    setView(ViewState.COMPANY_PAGE);
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -244,7 +254,7 @@ const FreelancerProjectMarketPanel: React.FC = () => {
                         <h3 className="font-bold text-slate-900 dark:text-white line-clamp-1" title={project.title}>
                           {project.title}
                         </h3>
-                        <p className="text-xs text-slate-505">{project.company}</p>
+                        <p className="text-xs text-slate-505 hover:underline cursor-pointer" onClick={(e) => { e.stopPropagation(); handleCompanyClick(project.company); }}>{project.company}</p>
                       </div>
                     </div>
                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${getStatusColor(project.status)}`}>

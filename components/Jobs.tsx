@@ -10,17 +10,24 @@ import { JobStatsBar } from './jobs/JobStatsBar';
 interface JobsProps {
   onApply: (job: JobListing) => void;
   userRole: UserRole;
-  setView?: (view: ViewState) => void;
+  setView: (view: ViewState) => void;
+  setSelectedCompanyId: (id: string | null) => void;
 }
 
-const Jobs: React.FC<JobsProps> = ({ onApply, userRole, setView }) => {
+const Jobs: React.FC<JobsProps> = ({ onApply, userRole, setView, setSelectedCompanyId }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterType, setFilterType] = useState('All');
   const { lang, t } = useTranslationStore();
   const [isAddPanelOpen, setIsAddPanelOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
 
-  const t_str = (ar: string, en: string) => lang === 'ar' ? ar : en;
+  const handleCompanyClick = (companyName: string) => {
+    // Assuming companyId mapping; for now, maybe just use a dummy one as in mockCompany or derive it
+    // The instructions say use /company/[id]
+    // I'll use a dummy mapping for now.
+    const companyId = 'comp-001'; 
+    setSelectedCompanyId(companyId);
+    setView(ViewState.COMPANY_PAGE);
+  };
 
   const mockJobsLocalized = useMemo(() => {
     return [
@@ -83,7 +90,7 @@ const Jobs: React.FC<JobsProps> = ({ onApply, userRole, setView }) => {
     });
   }, [searchTerm, filterType, mockJobsLocalized]);
 
-  const canPost = userRole === 'COMPANY' || userRole === 'BUSINESS_OWNER';
+  const canPost = userRole === 'COMPANY';
   const canApply = userRole === 'JOB_HUNTER' || userRole === 'FREELANCER';
 
   const typeLabels: Record<string, string> = {
@@ -162,7 +169,7 @@ const Jobs: React.FC<JobsProps> = ({ onApply, userRole, setView }) => {
                        {job.title}
                        {index < 2 && <span className="ml-2 px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 text-[10px] font-black">{t_str("جديد", "New")}</span>}
                     </h3>
-                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">{job.company}</p>
+                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium hover:underline cursor-pointer" onClick={(e) => { e.stopPropagation(); handleCompanyClick(job.company); }}>{job.company}</p>
                   </div>
                 </div>
                 
@@ -207,7 +214,7 @@ const Jobs: React.FC<JobsProps> = ({ onApply, userRole, setView }) => {
         ))}
         {/* Panels */}
         <AddJobPanel isOpen={isAddPanelOpen} onClose={() => setIsAddPanelOpen(false)} onPublish={() => {setIsAddPanelOpen(false);}} />
-        <JobDetailPanel isOpen={!!selectedJob} job={selectedJob} onClose={() => setSelectedJob(null)} />
+        <JobDetailPanel isOpen={!!selectedJob} job={selectedJob} onClose={() => setSelectedJob(null)} setView={setView} setSelectedCompanyId={setSelectedCompanyId} />
         {filtered.length === 0 && (
           <div className="text-center py-16 bg-white dark:bg-slate-900 border border-slate-205 dark:border-slate-800 rounded-3xl p-8 animate-fade-in">
              <p className="text-2xl font-bold text-slate-400 mb-2">

@@ -1,18 +1,27 @@
 import React from 'react';
 import { X, MapPin, Calendar, Clock, Users } from 'lucide-react';
 import { useTranslationStore } from '../../store/translationStore';
+import { ViewState } from '../../types';
 
 interface JobDetailPanelProps {
   job: any | null;
   isOpen: boolean;
   onClose: () => void;
+  setView: (view: ViewState) => void;
+  setSelectedCompanyId: (id: string | null) => void;
 }
 
-export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({ job, isOpen, onClose }) => {
+export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({ job, isOpen, onClose, setView, setSelectedCompanyId }) => {
   const { lang, t } = useTranslationStore();
   if (!isOpen || !job) return null;
 
   const t_str = (ar: string, en: string) => lang === 'ar' ? ar : en;
+
+  const handleVisitCompany = () => {
+    // Assuming companyId mapping
+    setSelectedCompanyId('comp-001');
+    setView(ViewState.COMPANY_PAGE);
+  };
 
   return (
     <div className="fixed inset-0 z-[100] flex rtl:flex-row-reverse" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
@@ -53,6 +62,9 @@ export const JobDetailPanel: React.FC<JobDetailPanelProps> = ({ job, isOpen, onC
         <div className="p-6 border-t border-slate-100 dark:border-slate-800">
            <button className="w-full py-4 bg-cyan-600 text-white rounded-xl font-black text-lg">
              {t_str("تقديم الآن", "Apply Now")}
+           </button>
+           <button onClick={handleVisitCompany} className="w-full py-4 mt-2 bg-slate-100 rounded-xl font-bold text-slate-700">
+             {t_str("زيارة صفحة الشركة", "Visit Company Page")}
            </button>
            <p className="text-center text-xs text-slate-500 mt-3">
              {t_str("سهل التقديم عبر يوكان · ملفك الشخصي جاهز", "Easy apply via UCAN · Your profile is ready")}

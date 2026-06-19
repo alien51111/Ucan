@@ -9,11 +9,13 @@ import { ViewState, JobListing, UserRole } from './types';
 import HRWorkspace from './components/hr/HRWorkspace';
 import { PaywallGate } from './components/hr/shared/PaywallGate';
 import FreelanceMarket from './components/freelance/FreelanceMarket';
+import CompanyPage from './components/company/CompanyPage';
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.HOME);
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [selectedJob, setSelectedJob] = useState<JobListing | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<UserRole>('GUEST');
 
   const toggleTheme = () => setIsDarkMode(!isDarkMode);
@@ -43,7 +45,7 @@ const App: React.FC = () => {
       case ViewState.HOME:
         return <Hero setView={setCurrentView} />;
       case ViewState.JOBS:
-        return <Jobs onApply={handleApplyJob} userRole={userRole} setView={setCurrentView} />;
+        return <Jobs onApply={handleApplyJob} userRole={userRole} setView={setCurrentView} setSelectedCompanyId={setSelectedCompanyId} />;
       case ViewState.JOB_APPLICATION:
         return <JobApplication job={selectedJob} onBack={() => setCurrentView(ViewState.JOBS)} />;
       case ViewState.DASHBOARD:
@@ -55,7 +57,9 @@ const App: React.FC = () => {
           </PaywallGate>
         );
       case ViewState.FREELANCE:
-        return <FreelanceMarket />;
+        return <FreelanceMarket userRole={userRole} setView={setCurrentView} setSelectedCompanyId={setSelectedCompanyId} />;
+      case ViewState.COMPANY_PAGE:
+        return <CompanyPage companyId={selectedCompanyId || 'comp-001'} />;
       default:
         return <Hero setView={setCurrentView} />;
     }
