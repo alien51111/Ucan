@@ -5,6 +5,11 @@ import { useTranslationStore } from '../../store/translationStore';
 import { Project, Proposal, Milestone } from '../../lib/mock-data/freelanceMarket';
 import { MOCK_FREELANCERS } from '../../lib/mock-data/freelancers';
 import FreelancersListView from './FreelancersListView';
+import {
+  getLocalizedCoverLetter,
+  getLocalizedFreelancerTitle,
+  formatCalendarDays,
+} from '../../lib/freelanceLocalization';
 
 const CompanyProjectMarketPanel: React.FC<{ onFreelancerSelect: (id: string) => void }> = ({ onFreelancerSelect }) => {
   const { lang } = useTranslationStore();
@@ -194,14 +199,14 @@ const CompanyProjectMarketPanel: React.FC<{ onFreelancerSelect: (id: string) => 
 
                   <div className="flex justify-between items-center gap-2">
                     <span className="text-[11px] font-black text-cyan-600 bg-cyan-100/40 dark:bg-cyan-950/45 px-2.5 py-1 rounded-full flex items-center gap-1.5">
-                      <Users size={12} /> {project.proposals.length} Proposals
+                      <Users size={12} /> {project.proposals.length} {t('عرض', 'Proposals')}
                     </span>
 
                     <button
                       onClick={() => setActiveProjectId(project.id)}
                       className="px-4 py-1.5 bg-gradient-to-r from-slate-100 to-slate-205 dark:from-slate-800 dark:to-slate-850 text-slate-800 dark:text-slate-200 font-extrabold rounded-full hover:shadow transition-all text-[11px] flex items-center gap-0.5"
                     >
-                      {project.status === 'open' ? 'Manage Proposals' : 'Track Milestones'} <ChevronRight size={12} />
+                      {project.status === 'open' ? t('إدارة العروض', 'Manage Proposals') : t('تتبع المراحل', 'Track Milestones')} <ChevronRight size={12} />
                     </button>
                   </div>
                 </div>
@@ -477,7 +482,7 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
                 : 'text-slate-500 hover:text-slate-709 dark:text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed'
             }`}
           >
-            Proposals ({project.proposals.length})
+            {t('العروض', 'Proposals')} ({project.proposals.length})
           </button>
           <button
             onClick={() => setActiveTab('milestones')}
@@ -488,7 +493,7 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
                 : 'text-slate-505 hover:text-slate-709 dark:text-slate-400 disabled:opacity-40 disabled:cursor-not-allowed'
             }`}
           >
-            Milestones & Progress
+            {t('المراحل والتقدم', 'Milestones & Progress')}
           </button>
         </div>
       </div>
@@ -541,9 +546,9 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
                   />
                   <div>
                     <div className="font-bold text-slate-900 dark:text-white text-xs">{acceptedProposal.freelancerName}</div>
-                    <p className="text-[10px] text-slate-500 clip-clamp-1">{acceptedProposal.freelancerTitle}</p>
+                    <p className="text-[10px] text-slate-500 clip-clamp-1">{getLocalizedFreelancerTitle(acceptedProposal, lang)}</p>
                     <div className="text-[10px] text-yellow-500 font-extrabold flex items-center gap-0.5 mt-0.5">
-                      <Star size={10} fill="currentColor" /> {acceptedProposal.freelancerRating} Score
+                      <Star size={10} fill="currentColor" /> {acceptedProposal.freelancerRating} {t('تقييم', 'Score')}
                     </div>
                   </div>
                 </div>
@@ -579,8 +584,12 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
             /* Proposals tab: Gated Accept/Decline list with mini profiles */
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
               <div>
-                <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">Active Bidding Pool ({project.proposals.length})</h3>
-                <p className="text-xs text-slate-550 mt-1">Select an optimal candidate to kick off the contract milestones.</p>
+                <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">
+                  {t(`مجموعة العروض النشطة (${project.proposals.length})`, `Active Bidding Pool (${project.proposals.length})`)}
+                </h3>
+                <p className="text-xs text-slate-550 mt-1">
+                  {t('اختر أفضل مرشح لبدء مراحل العقد.', 'Select an optimal candidate to kick off the contract milestones.')}
+                </p>
               </div>
 
               <div className="space-y-6 animate-fade-in">
@@ -595,37 +604,37 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
                           <img src={prof.image} alt={proposal.freelancerName} className="w-12 h-12 rounded-full object-cover border-2 border-slate-201 dark:border-slate-800" />
                           <div>
                             <h4 className="font-bold text-slate-900 dark:text-white text-sm">{proposal.freelancerName}</h4>
-                            <p className="text-xs text-cyan-600 font-extrabold">{proposal.freelancerTitle}</p>
+                            <p className="text-xs text-cyan-600 font-extrabold">{getLocalizedFreelancerTitle(proposal, lang)}</p>
                             <div className="flex items-center gap-1.5 text-xs text-yellow-500 mt-1">
-                              <Star size={12} fill="currentColor" /> {prof.rating} Specialist Score
+                              <Star size={12} fill="currentColor" /> {prof.rating} {t('تقييم المتخصص', 'Specialist Score')}
                             </div>
                           </div>
                         </div>
 
                         <div className="sm:text-right">
-                          <p className="text-[10px] text-slate-450 uppercase tracking-wider font-extrabold">Proposed Tender</p>
+                          <p className="text-[10px] text-slate-450 uppercase tracking-wider font-extrabold">{t('العرض المقترح', 'Proposed Tender')}</p>
                           <p className="text-lg font-black text-emerald-600 dark:text-emerald-450">${proposal.bidAmount.toLocaleString()}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">{proposal.deliveryDays} Calendar Days</p>
+                          <p className="text-xs text-slate-500 mt-0.5">{formatCalendarDays(proposal.deliveryDays, t)}</p>
                         </div>
                       </div>
 
                       <div className="p-3 bg-white dark:bg-slate-900 border border-slate-101 dark:border-slate-850 rounded-lg text-xs italic text-slate-650 dark:text-slate-350">
-                        "{proposal.coverLetter}"
+                        "{getLocalizedCoverLetter(proposal, lang)}"
                       </div>
 
                       {/* Mini profile dropdown box */}
                       {isExpanded && (
                         <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 text-xs animate-fade-in">
-                          <h5 className="font-bold uppercase tracking-wider text-slate-500 text-[10px]">Bidder Specialist Bio</h5>
+                          <h5 className="font-bold uppercase tracking-wider text-slate-500 text-[10px]">{t('نبذة المتخصص', 'Bidder Specialist Bio')}</h5>
                           <p className="text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
                             {prof.description}
                           </p>
                           <div className="flex justify-between items-center bg-slate-100/50 dark:bg-slate-950/20 p-2 rounded-lg text-[10px] text-slate-550">
-                            <span>Hourly rate: <strong className="text-slate-800 dark:text-white">{prof.hourlyRate}</strong></span>
-                            <span>Region: <strong className="text-slate-800 dark:text-white">{prof.location}</strong></span>
+                            <span>{t('الأجر بالساعة:', 'Hourly rate:')} <strong className="text-slate-800 dark:text-white">{prof.hourlyRate}</strong></span>
+                            <span>{t('المنطقة:', 'Region:')} <strong className="text-slate-800 dark:text-white">{prof.location}</strong></span>
                           </div>
                           <div>
-                            <span className="font-bold text-slate-450 block mb-1 text-[10px] uppercase">Specialist Skills</span>
+                            <span className="font-bold text-slate-450 block mb-1 text-[10px] uppercase">{t('مهارات المتخصص', 'Specialist Skills')}</span>
                             <div className="flex flex-wrap gap-1.5">
                               {prof.skills.map(sk => (
                                 <span key={sk} className="px-2 py-0.5 bg-slate-100 dark:bg-slate-805 text-[10px] text-slate-550 rounded font-bold">
@@ -651,13 +660,13 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
                               onClick={() => acceptProposal(project.id, proposal.id)}
                               className="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-lg text-xs"
                             >
-                              Accept Bid
+                              {t('قبول العرض', 'Accept Bid')}
                             </button>
                             <button
                               onClick={() => rejectProposal(project.id, proposal.id)}
                               className="px-4 py-1.5 border border-rose-300 text-rose-600 hover:bg-rose-50 dark:border-rose-900/40 dark:text-rose-455 transition-colors font-bold rounded-lg text-xs"
                             >
-                              Decline Bid
+                              {t('رفض العرض', 'Decline Bid')}
                             </button>
                           </div>
                         )}
@@ -669,7 +678,7 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFree
 
                 {project.proposals.length === 0 && (
                   <div className="py-12 text-center text-slate-505 text-sm">
-                    No matching proposal offers submitted yet for this RFP.
+                    {t('لم يُقدَّم أي عرض مطابق لهذا الطلب بعد.', 'No matching proposal offers submitted yet for this RFP.')}
                   </div>
                 )}
               </div>

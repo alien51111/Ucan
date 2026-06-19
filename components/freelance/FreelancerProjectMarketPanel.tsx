@@ -6,6 +6,12 @@ import { Project, Proposal, Milestone } from '../../lib/mock-data/freelanceMarke
 import { MOCK_FREELANCERS } from '../../lib/mock-data/freelancers';
 import FreelancersListView from './FreelancersListView';
 import { ViewState } from '../../types';
+import {
+  getLocalizedCoverLetter,
+  getLocalizedFreelancerTitle,
+  getProposalStatusLabel,
+  formatCalendarDays,
+} from '../../lib/freelanceLocalization';
 
 interface FreelancerProjectMarketPanelProps {
   setView: (view: ViewState) => void;
@@ -66,12 +72,24 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
 
     switch (prop.status) {
       case 'accepted':
-        return <span className="px-2.5 py-0.5 text-[10px] font-black rounded-md bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300">My Proposal: ACCEPTED</span>;
+        return (
+          <span className="px-2.5 py-0.5 text-[10px] font-black rounded-md bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300">
+            {t('عرضي: مقبول', 'My Proposal: ACCEPTED')}
+          </span>
+        );
       case 'declined':
       case 'rejected':
-        return <span className="px-2.5 py-0.5 text-[10px] font-black rounded-md bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">My Proposal: DECLINED</span>;
+        return (
+          <span className="px-2.5 py-0.5 text-[10px] font-black rounded-md bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">
+            {t('عرضي: مرفوض', 'My Proposal: DECLINED')}
+          </span>
+        );
       default:
-        return <span className="px-2.5 py-0.5 text-[10px] font-black rounded-md bg-blue-105 text-blue-800 dark:bg-blue-900/45 dark:text-blue-300">My Proposal: PENDING (${prop.bidAmount})</span>;
+        return (
+          <span className="px-2.5 py-0.5 text-[10px] font-black rounded-md bg-blue-105 text-blue-800 dark:bg-blue-900/45 dark:text-blue-300">
+            {t(`عرضي: قيد المراجعة ($${prop.bidAmount})`, `My Proposal: PENDING ($${prop.bidAmount})`)}
+          </span>
+        );
     }
   };
 
@@ -214,8 +232,12 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
             {myProposals.length === 0 && (
               <div className="col-span-full py-16 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 flex flex-col items-center justify-center">
                 <AlertCircle className="text-slate-400 mb-2" size={32} />
-                <p className="text-slate-500 font-medium font-bold">You haven't submitted any proposals yet.</p>
-                <p className="text-slate-400 text-xs mt-1">Browse open projects on the "Open Projects" tab to apply.</p>
+                <p className="text-slate-500 font-medium font-bold">
+                  {t('لم تقدّم أي عروض بعد.', "You haven't submitted any proposals yet.")}
+                </p>
+                <p className="text-slate-400 text-xs mt-1">
+                  {t('تصفّح المشاريع المفتوحة في تبويب "مشاريع مفتوحة" للتقديم.', 'Browse open projects on the "Open Projects" tab to apply.')}
+                </p>
               </div>
             )}
           </div>
@@ -225,7 +247,7 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
           {/* Filters & Search */}
           <div className="flex flex-col md:flex-row gap-4 justify-between items-center bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800">
             <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm text-sm font-bold text-slate-700 dark:text-slate-300">
-              <span>Open market contracts:</span>
+              <span>{t('عقود السوق المفتوحة:', 'Open market contracts:')}</span>
               <span className="bg-cyan-600 text-white px-2.5 py-0.5 rounded-full text-xs font-black shadow-sm">
                 {filteredOpenProjects.length}
               </span>
@@ -235,7 +257,7 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
               <input 
                 type="text"
-                placeholder="Search contracts or skills..."
+                placeholder={t('ابحث عن عقود أو مهارات...', 'Search contracts or skills...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm"
@@ -303,7 +325,7 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
 
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-slate-500 bg-slate-105 dark:bg-slate-850 px-2.5 py-1 rounded-full">
-                      {project.proposals.length} Proposals
+                      {project.proposals.length} {t('عرض', 'Proposals')}
                     </span>
                     
                     {project.status === 'open' ? (
@@ -311,14 +333,14 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
                         onClick={() => setActiveProjectId(project.id)}
                         className="flex items-center gap-1 text-sm font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 transition-colors"
                       >
-                        {hasSubmittedProposal(project) ? 'View Bid' : 'View & Apply'} <ChevronRight size={16} />
+                        {hasSubmittedProposal(project) ? t('عرض العرض', 'View Bid') : t('عرض وتقديم', 'View & Apply')} <ChevronRight size={16} />
                       </button>
                     ) : (
                       <button 
                         onClick={() => setActiveProjectId(project.id)}
                         className="flex items-center gap-1 text-sm font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 transition-colors"
                       >
-                        View Tracker <ChevronRight size={16} />
+                        {t('عرض التتبع', 'View Tracker')} <ChevronRight size={16} />
                       </button>
                     )}
                   </div>
@@ -329,8 +351,8 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
             {filteredOpenProjects.length === 0 && (
               <div className="col-span-full py-16 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 flex flex-col items-center justify-center">
                 <AlertCircle className="text-slate-400 mb-2" size={32} />
-                <p className="text-slate-500 font-medium font-bold">No open market projects found.</p>
-                <p className="text-slate-400 text-xs mt-1">Try searching for other criteria.</p>
+                <p className="text-slate-500 font-medium font-bold">{t('لا توجد مشاريع مفتوحة.', 'No open market projects found.')}</p>
+                <p className="text-slate-400 text-xs mt-1">{t('جرّب معايير بحث أخرى.', 'Try searching for other criteria.')}</p>
               </div>
             )}
           </div>
@@ -362,6 +384,8 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
   submitProposal,
   submitReview
 }) => {
+  const { lang } = useTranslationStore();
+  const t = (ar: string, en: string) => (lang === 'ar' ? ar : en);
   const { projects } = useFreelanceStore();
   const project = projects.find(p => p.id === projectId);
 
@@ -384,8 +408,8 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
   if (!project) {
     return (
       <div className="p-8 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
-        <p className="text-slate-500 font-bold">Contract project not found.</p>
-        <button onClick={onBack} className="mt-4 px-4 py-2 bg-cyan-600 text-white rounded-full">Back to list</button>
+        <p className="text-slate-500 font-bold">{t('المشروع غير موجود.', 'Contract project not found.')}</p>
+        <button onClick={onBack} className="mt-4 px-4 py-2 bg-cyan-600 text-white rounded-full">{t('العودة للقائمة', 'Back to list')}</button>
       </div>
     );
   }
@@ -651,30 +675,32 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
           ) : hasApplied ? (
             /* Applied: Pitch Details view */
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-              <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">Your Submitted Pitch</h3>
-              <p className="text-sm text-slate-500">Your proposal is locked. View the details below:</p>
+              <h3 className="font-extrabold text-lg text-slate-900 dark:text-white">{t('عرضك المُقدَّم', 'Your Submitted Pitch')}</h3>
+              <p className="text-sm text-slate-500">{t('عرضك مقفل. يمكنك مراجعة التفاصيل أدناه:', 'Your proposal is locked. View the details below:')}</p>
               
               <div className="bg-slate-50 dark:bg-slate-950 p-5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-4">
                 <div>
-                  <label className="text-xs text-slate-400 uppercase font-bold block mb-1">Your Proposed Budget Bid</label>
+                  <label className="text-xs text-slate-400 uppercase font-bold block mb-1">{t('مبلغ عرضك', 'Your Proposed Budget Bid')}</label>
                   <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">${myProposal?.bidAmount.toLocaleString()}</div>
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-400 uppercase font-bold block mb-1">Estimated Schedule Timeline</label>
-                  <div className="font-bold text-slate-800 dark:text-slate-200">{myProposal?.deliveryDays} Calendar Days</div>
+                  <label className="text-xs text-slate-400 uppercase font-bold block mb-1">{t('الجدول الزمني المقدّر', 'Estimated Schedule Timeline')}</label>
+                  <div className="font-bold text-slate-800 dark:text-slate-200">
+                    {myProposal ? formatCalendarDays(myProposal.deliveryDays, t) : ''}
+                  </div>
                 </div>
 
                 <div>
-                  <label className="text-xs text-slate-400 uppercase font-bold block mb-1">Cover Pitch Statement</label>
+                  <label className="text-xs text-slate-400 uppercase font-bold block mb-1">{t('رسالة العرض', 'Cover Pitch Statement')}</label>
                   <p className="text-xs text-slate-600 dark:text-slate-300 italic p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
-                    "{myProposal?.coverLetter}"
+                    "{myProposal ? getLocalizedCoverLetter(myProposal, lang) : ''}"
                   </p>
                 </div>
 
                 <div className="pt-2">
                   <span className="px-3 py-1.5 bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 rounded font-bold uppercase text-xs">
-                    PROPOSAL STATUS: {myProposal?.status.toUpperCase()}
+                    {t('حالة العرض:', 'PROPOSAL STATUS:')} {myProposal ? getProposalStatusLabel(myProposal.status, t) : ''}
                   </span>
                 </div>
               </div>
@@ -682,22 +708,22 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
           ) : (
             /* Not Applied: Action Form */
             <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-              <h3 className="font-bold text-lg text-slate-900 dark:text-white mb-2">Submit Proposal Application</h3>
-              <p className="text-xs text-slate-500 mb-6">Enter your proposed bid schedule and pitch to secure the contract.</p>
+              <h3 className="font-bold text-lg text-slate-900 dark:text-white mb-2">{t('تقديم عرض للمشروع', 'Submit Proposal Application')}</h3>
+              <p className="text-xs text-slate-500 mb-6">{t('أدخل عرضك والجدول الزمني ورسالة التقديم لإكمال الطلب.', 'Enter your proposed bid schedule and pitch to secure the contract.')}</p>
 
               {submitSuccess ? (
                 <div className="min-h-[220px] flex flex-col items-center justify-center text-center animate-fade-in">
                   <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-4">
                     <CheckCircle2 size={32} />
                   </div>
-                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Proposal Appended!</h4>
-                  <p className="text-sm text-slate-500">Your proposal was successfully registered.</p>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">{t('تم إرسال العرض!', 'Proposal Appended!')}</h4>
+                  <p className="text-sm text-slate-500">{t('تم تسجيل عرضك بنجاح.', 'Your proposal was successfully registered.')}</p>
                 </div>
               ) : (
                 <form onSubmit={handleApply} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Proposed Tender Bid ($)</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">{t('مبلغ العرض ($)', 'Proposed Tender Bid ($)')}</label>
                       <input 
                         type="number" 
                         required
@@ -705,12 +731,12 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
                         value={bidAmount || ''}
                         onChange={e => setBidAmount(Number(e.target.value))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-lg text-xs outline-none focus:ring-2 focus:ring-cyan-500"
-                        placeholder="e.g. 3000"
+                        placeholder={t('مثال: 3000', 'e.g. 3000')}
                       />
                     </div>
                     
                     <div>
-                      <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Timeline Schedule (Days)</label>
+                      <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">{t('المدة (أيام)', 'Timeline Schedule (Days)')}</label>
                       <input 
                         type="number" 
                         required
@@ -718,20 +744,20 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
                         value={deliveryDays || ''}
                         onChange={e => setDeliveryDays(Number(e.target.value))}
                         className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-lg text-xs outline-none focus:ring-2 focus:ring-cyan-505"
-                        placeholder="e.g. 15"
+                        placeholder={t('مثال: 15', 'e.g. 15')}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">Cover Pitch Letter / Statement</label>
+                    <label className="block text-xs font-bold text-slate-500 uppercase mb-1.5">{t('رسالة العرض / التقديم', 'Cover Pitch Letter / Statement')}</label>
                     <textarea 
                       required
                       rows={5}
                       value={coverLetter}
                       onChange={e => setCoverLetter(e.target.value)}
                       className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-lg text-xs outline-none focus:ring-2 focus:ring-cyan-500"
-                      placeholder="Explain why you are the best specialist architect or engineer for this contract..."
+                      placeholder={t('اشرح لماذا أنت أفضل متخصص لهذا العقد...', 'Explain why you are the best specialist for this contract...')}
                     />
                   </div>
 
@@ -739,7 +765,7 @@ const FreelancerProjectDetail: React.FC<DetailProps> = ({
                     type="submit" 
                     className="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-extrabold rounded-xl text-xs hover:shadow-lg transition-all transform active:scale-98"
                   >
-                    Submit Proposal Bid
+                    {t('إرسال العرض', 'Submit Proposal Bid')}
                   </button>
                 </form>
               )}

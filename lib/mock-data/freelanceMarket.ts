@@ -20,8 +20,10 @@ export type Proposal = {
   freelancerId: string;
   freelancerName: string;
   freelancerTitle: string;
+  freelancerTitleAr?: string;
   freelancerRating: number;
   coverLetter: string;
+  coverLetterAr?: string;
   bidAmount: number;
   deliveryDays: number;
   status: 'pending' | 'accepted' | 'rejected' | 'declined';
@@ -61,8 +63,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f1', // Maps to Sarah Al-Baghdadi
         freelancerName: 'Sarah Al-Baghdadi',
         freelancerTitle: 'Senior Architectural Designer',
+        freelancerTitleAr: 'مصممة معمارية أولى',
         freelancerRating: 4.9,
         coverLetter: 'I have successfully redesigned 3 similar e-commerce apps resulting in an average 40% increase in user retention. I would love to tackle this.',
+        coverLetterAr: 'أعدت تصميم 3 تطبيقات تجارة إلكترونية مشابهة بنجاح، مما أدى إلى زيادة متوسط الاحتفاظ بالمستخدمين بنسبة 40%. يسعدني العمل على هذا المشروع.',
         bidAmount: 3200,
         deliveryDays: 20,
         status: 'pending'
@@ -72,8 +76,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f2',
         freelancerName: 'Ahmed Codes',
         freelancerTitle: 'Full Stack Developer',
+        freelancerTitleAr: 'مطور Full Stack',
         freelancerRating: 5.0,
         coverLetter: 'My focus is on conversion-driven design. Let me show you a quick prototype I drafted based on your current app.',
+        coverLetterAr: 'تركيزي على التصميم الموجّه لزيادة التحويل. دعني أعرض عليك نموذجاً أولياً سريعاً أعددته بناءً على تطبيقكم الحالي.',
         bidAmount: 3500,
         deliveryDays: 25,
         status: 'pending'
@@ -102,8 +108,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f2',
         freelancerName: 'Ahmed Codes',
         freelancerTitle: 'Full Stack Developer',
+        freelancerTitleAr: 'مطور Full Stack',
         freelancerRating: 5.0,
         coverLetter: 'I specialize in React and Node.js enterprise applications. Let\'s get this done.',
+        coverLetterAr: 'أتخصص في تطبيقات React و Node.js للمؤسسات. لننجز هذا المشروع معاً.',
         bidAmount: 7800,
         deliveryDays: 45,
         status: 'accepted'
@@ -127,8 +135,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f3',
         freelancerName: 'Noor The Creative',
         freelancerTitle: 'Brand Identity Specialist',
+        freelancerTitleAr: 'متخصصة الهوية البصرية',
         freelancerRating: 4.8,
         coverLetter: 'I love coffee and I love design. Check out my portfolio for 5 previous cafe branding projects.',
+        coverLetterAr: 'أحب القهوة وأحب التصميم. تصفّح معرض أعمالي لـ 5 مشاريع هوية بصرية لمقاهٍ سابقة.',
         bidAmount: 1500,
         deliveryDays: 14,
         status: 'pending'
@@ -152,8 +162,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f1', // Sarah Al-Baghdadi
         freelancerName: 'Sarah Al-Baghdadi',
         freelancerTitle: 'Senior Architectural Designer',
+        freelancerTitleAr: 'مصممة معمارية أولى',
         freelancerRating: 4.9,
         coverLetter: 'I can deliver a comprehensive audit within 5 days and a full strategy map within 10 days.',
+        coverLetterAr: 'يمكنني تقديم تدقيق شامل خلال 5 أيام وخريطة استراتيجية كاملة خلال 10 أيام.',
         bidAmount: 2200,
         deliveryDays: 10,
         status: 'pending'
@@ -182,8 +194,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f2',
         freelancerName: 'Ahmed Codes',
         freelancerTitle: 'Full Stack Developer',
+        freelancerTitleAr: 'مطور Full Stack',
         freelancerRating: 5.0,
         coverLetter: 'I just finished a similar dashboard project. I can set this up quickly and cleanly.',
+        coverLetterAr: 'أنهيت للتو مشروع لوحة تحكم مشابهاً. يمكنني إنجاز هذا المشروع بسرعة وبجودة عالية.',
         bidAmount: 4500,
         deliveryDays: 20,
         status: 'accepted'
@@ -221,8 +235,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f3',
         freelancerName: 'Noor The Creative',
         freelancerTitle: 'Brand Identity Specialist',
+        freelancerTitleAr: 'متخصصة الهوية البصرية',
         freelancerRating: 4.8,
         coverLetter: 'I manage 5 other successful restaurant accounts in the region. I know exactly what works.',
+        coverLetterAr: 'أدير 5 حسابات مطاعم ناجحة أخرى في المنطقة. أعرف تماماً ما ينجح في هذا المجال.',
         bidAmount: 800,
         deliveryDays: 30,
         status: 'accepted'
@@ -246,8 +262,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f1',
         freelancerName: 'Sarah Al-Baghdadi',
         freelancerTitle: 'Senior Architectural Designer',
+        freelancerTitleAr: 'مصممة معمارية أولى',
         freelancerRating: 4.9,
         coverLetter: 'I am highly passionate about modern sustainable architecture in Iraq. Having worked on several commercial zoning layouts in Erbil, I am deeply familiar with regional development codes and HVAC integration workflows. I would love to complete this layout draft.',
+        coverLetterAr: 'شغوفة جداً بالعمارة المستدامة الحديثة في العراق. بعد العمل على عدة مخططات تجارية في أربيل، أمتلك معرفة عميقة بقوانين التطوير الإقليمية ودمج أنظمة التكييف. يسعدني إنجاز مسودة هذا المخطط.',
         bidAmount: 6200,
         deliveryDays: 25,
         status: 'pending'
@@ -257,8 +275,10 @@ export const initialMockProjects: Project[] = [
         freelancerId: 'f3',
         freelancerName: 'Noor The Creative',
         freelancerTitle: 'Brand Identity Specialist',
+        freelancerTitleAr: 'متخصصة الهوية البصرية',
         freelancerRating: 4.8,
         coverLetter: 'While my primary specialty is brand graphics, I can design and render beautiful high-fidelity 3D aesthetic models, spatial walkthrough animations, and creative signage specifications for your headquarters.',
+        coverLetterAr: 'رغم أن تخصصي الأساسي هو الهوية البصرية، يمكنني تصميم وعرض نماذج ثلاثية الأبعاد عالية الدقة، ورسوم متحركة للجولة الافتراضية، ومواصفات لافتات إبداعية لمقركم.',
         bidAmount: 5800,
         deliveryDays: 18,
         status: 'pending'
