@@ -32,7 +32,7 @@ export const MOCK_FREELANCERS: UserProfile[] = [
     title: 'Brand Identity Specialist',
     description: 'Helping Iraqi businesses find their voice through visual storytelling and logo design.',
     image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=400&auto=format&fit=crop',
-    location: 'Basra, IQ',
+    location: 'Baghdad, IQ',
     rating: 4.8,
     hourlyRate: '$35/hr',
     skills: ['Graphic Design', 'Branding', 'Adobe Suite', 'Illustration']
@@ -44,7 +44,7 @@ export const MOCK_FREELANCERS: UserProfile[] = [
     title: 'Mechanical Technician', 
     description: 'Specializing in heavy machinery and industrial plant maintenance.',
     image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=crop',
-    location: 'Mosul, IQ',
+    location: 'Baghdad, IQ',
     rating: 4.5,
     hourlyRate: '$25/hr',
     skills: ['Mechanical Engineering', 'Maintenance']

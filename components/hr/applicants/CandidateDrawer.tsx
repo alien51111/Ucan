@@ -3,8 +3,7 @@ import { X, Calendar, UserX, CheckCircle2 } from 'lucide-react';
 import { useTranslationStore } from '../../../store/translationStore';
 import { Candidate } from '../../../types/hr';
 import { ProfilePreviewCard } from '../../profile/ProfilePreviewCard';
-import { UserProfile } from '../../../types/profile';
-import { useProfileDraftStore } from '../../../store/profileDraftStore';
+import { getCandidateProfile } from '../../../lib/mock-data/candidateProfiles';
 
 interface CandidateDrawerProps {
   candidate: Candidate | null;
@@ -63,59 +62,13 @@ export const CandidateDrawer: React.FC<CandidateDrawerProps> = ({
     }
   };
 
-  const { publishedProfile } = useProfileDraftStore();
-
-  const mappedUserProfile: UserProfile = publishedProfile && publishedProfile.publishedAt ? {
-    id: candidate.id,
-    fullName: publishedProfile.fullName,
-    headline: publishedProfile.professionalTitle,
-    photoUrl: publishedProfile.photo || '',
-    location: publishedProfile.governorate,
-    phone: publishedProfile.phone,
-    phoneVisible: true,
-    email: publishedProfile.email,
-    summary: publishedProfile.summary,
-    experience: publishedProfile.experience,
-    education: publishedProfile.education,
-    skills: publishedProfile.skills.map(s => ({ id: s, name: s, category: 'Technical' })),
-    certifications: publishedProfile.certifications,
-    languages: [],
-    portfolioLinks: [],
-    portfolioFileName: 'resume-portfolio-summary.pdf',
-    visibility: 'public',
-    completionScore: publishedProfile.overallScore,
-    rating: 4.8,
-    reviewCount: 3,
-    hourlyRate: 15
-  } : {
-    id: candidate.id,
-    fullName: candidate.name,
-    headline: candidate.headline || '',
-    photoUrl: candidate.photoUrl || '',
-    location: 'Baghdad',
-    phone: '+964 780 123 4567',
-    phoneVisible: true,
-    email: `${candidate.name.toLowerCase().replace(/\s+/g, '.')}@ucan.iq`,
-    summary: notes || 'Highly recommended Iraqi candidate on the UCAN certified list. Meets critical B2B operational and logistics thresholds.',
-    experience: [],
-    education: [],
-    skills: candidate.skills.map((name, i) => ({ id: `sk-${i}`, name, category: 'Technical' })),
-    certifications: [],
-    languages: [],
-    portfolioLinks: [],
-    portfolioFileName: 'resume-portfolio-summary.pdf',
-    visibility: 'companies_only',
-    completionScore: candidate.matchScore || 0,
-    rating: 4.8,
-    reviewCount: 3,
-    hourlyRate: 15
-  };
+  const mappedUserProfile = getCandidateProfile(candidate);
 
   return (
     <div id="candidate-drawer" className="fixed inset-0 z-50 overflow-hidden" aria-modal="true" role="dialog" dir={lang === 'ar' ? 'rtl' : 'ltr'}>
       <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={onClose} />
-      <div className="fixed inset-y-0 right-0 flex max-w-full">
-        <div className="w-screen max-w-2xl transform bg-white dark:bg-slate-950 flex flex-col h-full shadow-2xl">
+      <div className={`fixed inset-y-0 flex max-w-full ${lang === 'ar' ? 'left-0' : 'right-0'}`}>
+        <div className="w-screen max-w-3xl transform bg-white dark:bg-slate-950 flex flex-col h-full shadow-2xl">
           <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/80">
             <div>
               <span className="text-[10px] bg-cyan-100 text-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-400 font-bold uppercase tracking-widest px-2.5 py-1 rounded">

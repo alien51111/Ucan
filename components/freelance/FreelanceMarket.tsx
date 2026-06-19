@@ -11,9 +11,10 @@ interface Props {
   userRole: UserRole;
   setView: (view: ViewState) => void;
   setSelectedCompanyId: (id: string | null) => void;
+  onFreelancerSelect: (id: string) => void;
 }
 
-const FreelanceMarket: React.FC<Props> = ({ userRole, setView, setSelectedCompanyId }) => {
+const FreelanceMarket: React.FC<Props> = ({ userRole, setView, setSelectedCompanyId, onFreelancerSelect }) => {
   const { lang } = useTranslationStore();
   const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
 
@@ -62,9 +63,9 @@ const FreelanceMarket: React.FC<Props> = ({ userRole, setView, setSelectedCompan
 
   const renderMarketplaceContent = () => {
     if (userRole === 'FREELANCER') {
-      return <FreelancerProjectMarketPanel setView={setView} setSelectedCompanyId={setSelectedCompanyId} />;
+      return <FreelancerProjectMarketPanel setView={setView} setSelectedCompanyId={setSelectedCompanyId} onFreelancerSelect={onFreelancerSelect} />;
     } else if (userRole === 'COMPANY') {
-      return <CompanyProjectMarketPanel />;
+      return <CompanyProjectMarketPanel onFreelancerSelect={onFreelancerSelect} />;
     } else {
       return (
         <div className="max-w-xl mx-auto py-16 px-6 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl flex flex-col items-center justify-center space-y-4 animate-fade-in">

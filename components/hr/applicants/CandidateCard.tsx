@@ -85,6 +85,9 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
         <p className="text-xs text-slate-500 truncate" title={candidate.headline}>
           {candidate.headline}
         </p>
+        <p className="text-[10px] text-cyan-600 dark:text-cyan-400 font-bold mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          View CV →
+        </p>
       </div>
 
       <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/10 p-1.5 rounded-lg">

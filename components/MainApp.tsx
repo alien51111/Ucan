@@ -17,6 +17,8 @@ import CourseCatalog from './training/CourseCatalog';
 import CourseDetailHero from './training/CourseDetailHero';
 import MyLearningList from './training/MyLearningList';
 import FreelanceMarket from './freelance/FreelanceMarket';
+import CompanyPage from './company/CompanyPage';
+import { FreelancerProfilePage } from './freelancer/FreelancerProfilePage';
 
 const MainApp: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewState>(ViewState.HOME);
@@ -25,6 +27,8 @@ const MainApp: React.FC = () => {
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
   const [userRole, setUserRole] = useState<UserRole>('GUEST');
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
+  const [selectedFreelancerId, setSelectedFreelancerId] = useState<string | null>(null);
 
   const syncPathToState = () => {
     const path = window.location.pathname;
@@ -47,16 +51,26 @@ const MainApp: React.FC = () => {
       }
     } else if (path === '/freelance') {
       setCurrentView(ViewState.FREELANCE);
+    } else if (path.startsWith('/freelancer/')) {
+      const id = path.split('/')[2];
+      setSelectedFreelancerId(id || 'f1');
+      setCurrentView(ViewState.FREELANCER_PROFILE);
+    } else if (path.startsWith('/company/') && path !== '/company/hr' && !path.startsWith('/company/hr/')) {
+      const id = path.split('/')[2];
+      setSelectedCompanyId(id || 'comp-001');
+      setCurrentView(ViewState.COMPANY_PAGE);
     } else if (path === '/jobs') {
       setCurrentView(ViewState.JOBS);
     } else if (path === '/dashboard') {
       setCurrentView(ViewState.DASHBOARD);
     } else if (path === '/news') {
       setCurrentView(ViewState.BLOG);
-    } else if (path === '/profile/setup') {
+    } else if (path === '/profile/setup' || path === '/cv-builder') {
       setCurrentView(ViewState.PROFILE_SETUP);
     } else if (path === '/profile/edit') {
       setCurrentView(ViewState.PROFILE_EDIT);
+    } else if (path === '/applications') {
+      setCurrentView(ViewState.DASHBOARD);
     } else if (path === '/profile') {
       setCurrentView(ViewState.PROFILE_PUBLIC);
     } else {
@@ -69,6 +83,8 @@ const MainApp: React.FC = () => {
     switch (view) {
       case ViewState.HOME: path = '/'; break;
       case ViewState.FREELANCE: path = '/freelance'; break;
+      case ViewState.FREELANCER_PROFILE: path = selectedFreelancerId ? `/freelancer/${selectedFreelancerId}` : '/freelance'; break;
+      case ViewState.COMPANY_PAGE: path = selectedCompanyId ? `/company/${selectedCompanyId}` : '/company/comp-001'; break;
       case ViewState.JOBS: path = '/jobs'; break;
       case ViewState.DASHBOARD: path = '/dashboard'; break;
       case ViewState.BLOG: path = '/news'; break;
@@ -153,14 +169,27 @@ const MainApp: React.FC = () => {
     setViewAndPath(ViewState.HOME);
   };
 
+  const navigateToFreelancerProfile = (id: string) => {
+    setSelectedFreelancerId(id);
+    const path = `/freelancer/${id}`;
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, '', path);
+    }
+    setCurrentView(ViewState.FREELANCER_PROFILE);
+  };
+
   const renderView = () => {
     switch (currentView) {
       case ViewState.HOME:
         return <Hero setView={setViewAndPath} />;
       case ViewState.FREELANCE:
-        return <FreelanceMarket userRole={userRole} />;
+        return <FreelanceMarket userRole={userRole} setView={setViewAndPath} setSelectedCompanyId={setSelectedCompanyId} onFreelancerSelect={navigateToFreelancerProfile} />;
+      case ViewState.FREELANCER_PROFILE:
+        return <FreelancerProfilePage freelancerId={selectedFreelancerId || 'f1'} onBack={() => setViewAndPath(ViewState.FREELANCE)} />;
       case ViewState.JOBS:
-        return <Jobs onApply={handleApplyJob} userRole={userRole} />;
+        return <Jobs onApply={handleApplyJob} userRole={userRole} setView={setViewAndPath} setSelectedCompanyId={setSelectedCompanyId} />;
+      case ViewState.COMPANY_PAGE:
+        return <CompanyPage companyId={selectedCompanyId || 'comp-001'} />;
       case ViewState.JOB_APPLICATION:
         return <JobApplication job={selectedJob} onBack={() => setViewAndPath(ViewState.JOBS)} />;
        case ViewState.PROFILE:

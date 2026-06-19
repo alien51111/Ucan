@@ -10,9 +10,10 @@ import { ViewState } from '../../types';
 interface FreelancerProjectMarketPanelProps {
   setView: (view: ViewState) => void;
   setSelectedCompanyId: (id: string | null) => void;
+  onFreelancerSelect: (id: string) => void;
 }
 
-const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> = ({ setView, setSelectedCompanyId }) => {
+const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> = ({ setView, setSelectedCompanyId, onFreelancerSelect }) => {
   const { lang } = useTranslationStore();
   const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   const { projects, submitProposal, submitReview } = useFreelanceStore();
@@ -56,6 +57,8 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
   const hasSubmittedProposal = (project: Project) => {
     return project.proposals.some(p => p.freelancerId === MY_ID);
   };
+
+  const myProposals = projects.filter(p => hasSubmittedProposal(p));
 
   const getProposalBadge = (project: Project) => {
     const prop = project.proposals.find(pr => pr.freelancerId === MY_ID);
@@ -132,7 +135,7 @@ const FreelancerProjectMarketPanel: React.FC<FreelancerProjectMarketPanelProps> 
       </div>
 
       {activeTab === 'freelancers' ? (
-        <FreelancersListView role="freelancer" />
+        <FreelancersListView role="freelancer" onFreelancerSelect={onFreelancerSelect} />
       ) : activeTab === 'my_proposals' ? (
         <div className="space-y-6 animate-fade-in">
           {/* Header Stats info */}

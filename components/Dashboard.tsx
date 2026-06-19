@@ -57,6 +57,10 @@ import { UserRole, ViewState } from "../types";
 import { useProfileDraftStore } from "../store/profileDraftStore";
 import { useHRStore } from "../store/hrStore";
 import { useTranslationStore } from "../store/translationStore";
+import {
+  ExecutiveDashboard,
+  ExecutiveDashboardView,
+} from "./dashboard/ExecutiveDashboard";
 
 interface DashboardProps {
   isDarkMode: boolean;
@@ -174,27 +178,7 @@ const inventoryAlerts = [
   },
 ];
 
-// AUDIT
-const auditLogs = [
-  {
-    id: 1,
-    user: "Admin User",
-    action: "Approved Contract #402",
-    time: "10:42 AM",
-  },
-  {
-    id: 2,
-    user: "HR Manager",
-    action: "Sent Offer to Sarah A.",
-    time: "09:15 AM",
-  },
-  {
-    id: 3,
-    user: "System",
-    action: "Auto-generated Monthly Report",
-    time: "08:00 AM",
-  },
-];
+// AUDIT — used by Intelligence tab (data lives in IntelligenceTab.tsx)
 
 // --- SHOP OWNER DATA ---
 const shopSalesTrend = [
@@ -240,18 +224,7 @@ const businessData = [
 ];
 
 // --- TYPES ---
-type DashboardView =
-  | "OVERVIEW"
-  | "HR_DEEP"
-  | "SALES_DEEP"
-  | "OPS_DEEP"
-  | "FINANCE_DEEP"
-  | "ACTION_DEEP"
-  | "AI_REPORT"
-  | "TOOLS_REPORTS"
-  | "TOOLS_TEAM"
-  | "TOOLS_PAYROLL"
-  | "TOOLS_AUDIT";
+type DashboardView = ExecutiveDashboardView;
 
 const CandidateDashboard: React.FC<{
   onNavigate?: (view: ViewState) => void;
@@ -606,9 +579,6 @@ const Dashboard: React.FC<DashboardProps> = ({
       setToast(null);
     }, 4000);
   };
-  const [activeTab, setActiveTab] = useState<
-    "EXECUTIVE" | "HR" | "SALES" | "OPS"
-  >("EXECUTIVE");
   const [selectedActionId, setSelectedActionId] = useState<string | null>(null);
 
   const chartGridColor = isDarkMode ? "#1e293b" : "#e2e8f0";
@@ -687,45 +657,6 @@ const Dashboard: React.FC<DashboardProps> = ({
       )}
     </div>
   );
-
-  const ActionRow = ({ id, title, desc, severity, action }: any) => {
-    const handleClick = () => {
-      if (id === "ACT-002" && onNavigate) {
-        setActiveHRTab("applicants");
-        onNavigate(ViewState.HR_SYSTEM);
-        return;
-      }
-      if (id === "ACT-005" && onNavigate) {
-        setActiveHRTab("attendance");
-        onNavigate(ViewState.HR_SYSTEM);
-        return;
-      }
-      setSelectedActionId(id);
-      setInternalView("ACTION_DEEP");
-    };
-
-    return (
-      <div
-        onClick={handleClick}
-        className="flex items-center justify-between p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl transition-colors border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer group"
-      >
-        <div className="flex items-center gap-4">
-          <div
-            className={`w-2 h-2 rounded-full ${severity === "high" ? "bg-red-500 animate-pulse" : severity === "medium" ? "bg-orange-500" : "bg-blue-500"}`}
-          ></div>
-          <div>
-            <h4 className="font-bold text-slate-800 dark:text-white text-sm group-hover:text-cyan-500 transition-colors">
-              {title}
-            </h4>
-            <p className="text-xs text-slate-500">{desc}</p>
-          </div>
-        </div>
-        <button className="px-4 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold rounded-lg group-hover:bg-cyan-500 group-hover:text-white group-hover:border-cyan-500 transition-colors">
-          {action}
-        </button>
-      </div>
-    );
-  };
 
   // --- DEEP DIVE VIEWS ---
 
@@ -1136,67 +1067,11 @@ const Dashboard: React.FC<DashboardProps> = ({
     </div>
   );
 
-  const renderToolsDeepDive = (
-    type: "REPORTS" | "TEAM" | "PAYROLL" | "AUDIT",
-  ) => (
-    <div className="animate-fade-in">
-      <BackButton label="Back to Dashboard" />
-      <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-6">
-        {type === "REPORTS" && "Reports Center"}
-        {type === "TEAM" && "Team Management"}
-        {type === "PAYROLL" && "Payroll & Compensation"}
-        {type === "AUDIT" && "System Audit Logs"}
-      </h2>
-
-      <div className="glass-panel p-8 rounded-2xl border border-slate-200 dark:border-slate-800 min-h-[400px]">
-        {type === "AUDIT" ? (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-700 text-slate-500">
-                <th className="pb-4 pl-2">Time</th>
-                <th className="pb-4">User</th>
-                <th className="pb-4">Action</th>
-                <th className="pb-4 text-right">ID</th>
-              </tr>
-            </thead>
-            <tbody>
-              {auditLogs.map((log) => (
-                <tr
-                  key={log.id}
-                  className="border-b border-slate-100 dark:border-slate-800/50"
-                >
-                  <td className="py-4 pl-2 font-mono text-slate-500">
-                    {log.time}
-                  </td>
-                  <td className="py-4 font-bold text-slate-800 dark:text-white">
-                    {log.user}
-                  </td>
-                  <td className="py-4 text-slate-600 dark:text-slate-300">
-                    {log.action}
-                  </td>
-                  <td className="py-4 text-right font-mono text-slate-500">
-                    #{log.id}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <div className="flex flex-col items-center justify-center h-64 text-slate-500">
-            <Briefcase size={48} className="mb-4 opacity-20" />
-            <p>This module is configured for Enterprise admin access only.</p>
-            <button className="mt-4 text-cyan-500 font-bold hover:underline">
-              Request Permissions
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const renderAIReport = () => (
-    <div className="animate-fade-in max-w-4xl mx-auto">
-      <BackButton label="Close Report" />
+  const renderAIReport = () => {
+    const tLocal = (ar: string, en: string) => (lang === "ar" ? ar : en);
+    return (
+    <div className="animate-fade-in max-w-4xl mx-auto" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <BackButton label={tLocal("إغلاق التقرير", "Close Report")} />
       <div className="glass-panel p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl">
         <div className="flex items-center gap-4 mb-8">
           <div className="p-4 bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl text-white shadow-lg">
@@ -1204,54 +1079,61 @@ const Dashboard: React.FC<DashboardProps> = ({
           </div>
           <div>
             <h2 className="text-3xl font-black text-slate-900 dark:text-white">
-              Executive Intelligence Report
+              {tLocal("تقرير الذكاء التنفيذي", "Executive Intelligence Report")}
             </h2>
             <p className="text-slate-500">
-              Generated 2 minutes ago • Confidence Score: 94%
+              {tLocal("أُنشئ منذ دقيقتين • درجة الثقة: 94%", "Generated 2 minutes ago • Confidence Score: 94%")}
             </p>
           </div>
         </div>
 
         <div className="prose dark:prose-invert max-w-none">
           <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-3">
-            Key Insight: Revenue Trajectory
+            {tLocal("رؤية رئيسية: مسار الإيرادات", "Key Insight: Revenue Trajectory")}
           </h3>
           <p className="text-slate-600 dark:text-slate-300 mb-6 leading-relaxed">
-            Based on Q3 performance, revenue is projected to exceed targets by
-            12%. This growth is primarily driven by the B2B expansion into the
-            Basra logistics sector. However, the current burn rate has increased
-            by 5% due to new infrastructure investments.
+            {tLocal(
+              "بناءً على أداء الربع الثالث، من المتوقع أن تتجاوز الإيرادات الأهداف بنسبة 12%. يرجع هذا النمو أساساً إلى التوسع B2B في قطاع اللوجستيك في البصرة. ومع ذلك، ارتفع معدل الإنفاق بنسبة 5% بسبب استثمارات البنية التحتية الجديدة.",
+              "Based on Q3 performance, revenue is projected to exceed targets by 12%. This growth is primarily driven by the B2B expansion into the Basra logistics sector. However, the current burn rate has increased by 5% due to new infrastructure investments."
+            )}
           </p>
 
           <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-3">
-            Detected Risks
+            {tLocal("المخاطر المكتشفة", "Detected Risks")}
           </h3>
           <ul className="list-disc pl-5 text-slate-600 dark:text-slate-300 mb-6 space-y-2">
             <li>
-              <strong className="text-red-500">Hiring Bottleneck:</strong>{" "}
-              Engineering roles are open for avg. 45 days (Industry avg: 30
-              days). This threatens the 'Development Road' timeline.
+              <strong className="text-red-500">{tLocal("اختناق التوظيف:", "Hiring Bottleneck:")}</strong>{" "}
+              {tLocal(
+                "الوظائف الهندسية مفتوحة لمدة 45 يوماً في المتوسط (متوسط الصناعة: 30 يوماً). هذا يهدد جدول 'طريق التنمية'.",
+                "Engineering roles are open for avg. 45 days (Industry avg: 30 days). This threatens the 'Development Road' timeline."
+              )}
             </li>
             <li>
-              <strong className="text-orange-500">Supply Chain:</strong>{" "}
-              Potential delay in raw material imports from Turkey due to new
-              border regulations.
+              <strong className="text-orange-500">{tLocal("سلسلة التوريد:", "Supply Chain:")}</strong>{" "}
+              {tLocal(
+                "تأخير محتمل في استيراد المواد الخام من تركيا بسبب لوائح حدودية جديدة.",
+                "Potential delay in raw material imports from Turkey due to new border regulations."
+              )}
             </li>
           </ul>
 
           <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-3">
-            Recommended Actions
+            {tLocal("الإجراءات الموصى بها", "Recommended Actions")}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
-              onClick={() => setInternalView("HR_DEEP")}
+              onClick={() => {
+                setActiveHRTab("applicants");
+                onNavigate?.(ViewState.HR_SYSTEM);
+              }}
               className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-cyan-500 transition-colors group"
             >
               <span className="text-cyan-600 font-bold text-sm mb-1 block group-hover:underline">
-                INCREASE BUDGET
+                {tLocal("زيادة الميزانية", "INCREASE BUDGET")}
               </span>
               <span className="text-slate-600 dark:text-slate-400 text-xs">
-                Boost recruiting spend for Engineering roles by 15%.
+                {tLocal("زيادة إنفاق التوظيف للأدوار الهندسية بنسبة 15%.", "Boost recruiting spend for Engineering roles by 15%.")}
               </span>
             </button>
             <button
@@ -1259,563 +1141,54 @@ const Dashboard: React.FC<DashboardProps> = ({
               className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-left hover:border-cyan-500 transition-colors group"
             >
               <span className="text-cyan-600 font-bold text-sm mb-1 block group-hover:underline">
-                CLOSE PENDING DEALS
+                {tLocal("إغلاق الصفقات المعلقة", "CLOSE PENDING DEALS")}
               </span>
               <span className="text-slate-600 dark:text-slate-400 text-xs">
-                Nudge 2 contracts in 'Negotiation' to secure Q4 revenue.
+                {tLocal("تنبيه عقدين في 'التفاوض' لتأمين إيرادات الربع الرابع.", "Nudge 2 contracts in 'Negotiation' to secure Q4 revenue.")}
               </span>
             </button>
           </div>
         </div>
       </div>
     </div>
-  );
-
-  const renderOverview = () => {
-    return (
-      <div className="space-y-6 animate-fade-in">
-        {/* 1. Sub-Navigation */}
-        <div className="flex overflow-x-auto pb-2 gap-2 border-b border-slate-200 dark:border-slate-800">
-          {[
-            { id: "EXECUTIVE", label: t('executive_dashboard.tab_executive'), icon: Activity },
-            { id: "HR", label: t('executive_dashboard.tab_talent'), icon: Users },
-            { id: "SALES", label: t('executive_dashboard.tab_sales'), icon: DollarSign },
-            { id: "OPS", label: t('executive_dashboard.tab_operations'), icon: Truck },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-6 py-3 rounded-t-xl font-bold text-sm transition-all relative top-[1px] ${
-                activeTab === tab.id
-                  ? "bg-white dark:bg-slate-900/50 border-x border-t border-slate-200 dark:border-slate-800 text-cyan-600 dark:text-cyan-400"
-                  : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-              }`}
-            >
-              <tab.icon size={16} />
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 2. AI Insight / Alert Header */}
-        <div
-          className="bg-gradient-to-r from-indigo-900 to-slate-900 rounded-2xl p-6 relative overflow-hidden shadow-xl group cursor-pointer"
-          onClick={() => setInternalView("AI_REPORT")}
-        >
-          <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Brain size={120} className="text-white" />
-          </div>
-          <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="bg-cyan-500/20 text-cyan-300 text-xs font-bold px-2 py-1 rounded border border-cyan-500/30 flex items-center gap-1">
-                <Brain size={12} /> AI ANALYSIS
-              </span>
-              <span className="text-slate-400 text-xs">Updated 2 mins ago</span>
-            </div>
-            <h3 className="text-white text-lg font-medium leading-relaxed max-w-3xl">
-              {activeTab === "EXECUTIVE" &&
-                "Revenue is projected to exceed Q3 targets by 12%. However, hiring velocity in the Engineering department has slowed, creating a potential bottleneck for the 'Development Road' project deliverables."}
-              {activeTab === "HR" &&
-                "Applicant volume is healthy, but the 'Interview-to-Offer' ratio has dropped 15%. Consider reviewing the technical assessment difficulty or increasing the recruiting budget for senior roles."}
-              {activeTab === "SALES" &&
-                "Two major B2B logistics contracts in Basra are stalled in the 'Negotiation' phase. Closing these would increase monthly recurring revenue (MRR) by $12k."}
-              {activeTab === "OPS" &&
-                "Supply chain efficiency is at 94%. A delay in raw material imports from Turkey is flagged as a medium risk for next week's production schedule."}
-            </h3>
-            <div className="mt-4 flex gap-3">
-              <button className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors border border-white/10 flex items-center gap-2">
-                <FileText size={14} /> VIEW DETAILED REPORT
-              </button>
-              {activeTab === "SALES" && (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setInternalView("SALES_DEEP");
-                  }}
-                  className="bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors"
-                >
-                  NUDGE PENDING CONTRACTS
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Main Dashboard Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column: KPIs (Span 2) */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* KPI Cards based on Tab - ALL CLICKABLE */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {activeTab === "EXECUTIVE" && (
-                <>
-                  <StatCard
-                    title={t("executive_dashboard.total_revenue")}
-                    value="$24.5k"
-                    change="+12.5%"
-                    icon={DollarSign}
-                    colorClass="text-green-500"
-                    context={t("executive_dashboard.b2b_driven")}
-                    onClick={() => setInternalView("FINANCE_DEEP")}
-                  />
-                  <StatCard
-                    title={t("executive_dashboard.net_profit")}
-                    value="22%"
-                    change="+1.2%"
-                    icon={TrendingUp}
-                    colorClass="text-blue-500"
-                    context={t("executive_dashboard.opex_reduced")}
-                    onClick={() => setInternalView("FINANCE_DEEP")}
-                  />
-                  <StatCard
-                    title="Active Contracts"
-                    value="14"
-                    change="+3 pending"
-                    icon={Briefcase}
-                    colorClass="text-purple-500"
-                    actionLabel="APPROVE CONTRACTS"
-                    onClick={() => setInternalView("SALES_DEEP")}
-                  />
-                  <StatCard
-                    title="Burn Rate"
-                    value="$8.2k"
-                    change="-2.4%"
-                    icon={Activity}
-                    colorClass="text-orange-500"
-                    context="Monthly Operational Cost"
-                    onClick={() => setInternalView("FINANCE_DEEP")}
-                  />
-                </>
-              )}
-              {activeTab === "HR" && (
-                <>
-                  <StatCard
-                    title="Total Employees"
-                    value={`${employees.length}`}
-                    change={`${employees.filter((e) => e.status === "on_leave").length} left`}
-                    icon={Users}
-                    colorClass="text-blue-500"
-                    context="Total workforce strength"
-                    actionLabel="MANAGE STAFF"
-                    onClick={() => {
-                      if (onNavigate) {
-                        setActiveHRTab("employees");
-                        onNavigate(ViewState.HR_SYSTEM);
-                      } else {
-                        setInternalView("HR_DEEP");
-                      }
-                    }}
-                  />
-                  <StatCard
-                    title="Open Positions"
-                    value={`${jobPostings.filter((j) => j.status === "open").length}`}
-                    change="+1 new"
-                    icon={Briefcase}
-                    colorClass="text-purple-500"
-                    actionLabel="VIEW DRILLDOWN"
-                    onClick={() => {
-                      if (onNavigate) {
-                        setActiveHRTab("applicants");
-                        onNavigate(ViewState.HR_SYSTEM);
-                      } else {
-                        setInternalView("HR_DEEP");
-                      }
-                    }}
-                  />
-                  <StatCard
-                    title="Active Candidates"
-                    value={`${candidates.filter((c) => c.stage !== "hired" && c.stage !== "rejected").length}`}
-                    change="ATS entries"
-                    icon={CheckCircle}
-                    colorClass="text-green-500"
-                    context="Match rate: 84%"
-                    actionLabel="OPEN ATS PIPELINE"
-                    onClick={() => {
-                      if (onNavigate) {
-                        setActiveHRTab("applicants");
-                        onNavigate(ViewState.HR_SYSTEM);
-                      } else {
-                        setInternalView("HR_DEEP");
-                      }
-                    }}
-                  />
-                  <StatCard
-                    title="Evaluation Cycles"
-                    value={`${reviewCycles.length}`}
-                    change={`${reviewCycles.filter((r) => r.status === "in_progress").length} active`}
-                    icon={Award}
-                    colorClass="text-cyan-500"
-                    actionLabel="AUDIT PERFORMANCE"
-                    onClick={() => {
-                      if (onNavigate) {
-                        setActiveHRTab("performance");
-                        onNavigate(ViewState.HR_SYSTEM);
-                      } else {
-                        setInternalView("HR_DEEP");
-                      }
-                    }}
-                  />
-                </>
-              )}
-              {activeTab === "SALES" && (
-                <>
-                  <StatCard
-                    title="Pipeline Value"
-                    value="$145k"
-                    change="+18%"
-                    icon={DollarSign}
-                    colorClass="text-green-500"
-                    context="Weighted forecast"
-                    onClick={() => setInternalView("SALES_DEEP")}
-                  />
-                  <StatCard
-                    title="Avg Deal Size"
-                    value="$12.5k"
-                    change="+4%"
-                    icon={ShoppingBag}
-                    colorClass="text-blue-500"
-                    onClick={() => setInternalView("SALES_DEEP")}
-                  />
-                  <StatCard
-                    title="Conversion Rate"
-                    value="4.2%"
-                    change="-0.5%"
-                    icon={Activity}
-                    colorClass="text-orange-500"
-                    context="Leads to Closed Won"
-                    onClick={() => setInternalView("SALES_DEEP")}
-                  />
-                  <StatCard
-                    title="Sales Cycle"
-                    value="32 Days"
-                    change="+4 days"
-                    icon={Clock}
-                    colorClass="text-purple-500"
-                    actionLabel="VIEW STALLED DEALS"
-                    onClick={() => setInternalView("SALES_DEEP")}
-                  />
-                </>
-              )}
-              {activeTab === "OPS" && (
-                <>
-                  <StatCard
-                    title="Order Fulfillment"
-                    value="98.5%"
-                    change="+0.5%"
-                    icon={CheckCircle}
-                    colorClass="text-green-500"
-                    context="On-time delivery rate"
-                    onClick={() => setInternalView("OPS_DEEP")}
-                  />
-                  <StatCard
-                    title="Active Disputes"
-                    value="2"
-                    change="-1"
-                    icon={AlertTriangle}
-                    colorClass="text-red-500"
-                    actionLabel="RESOLVE TICKETS"
-                    onClick={() => setInternalView("OPS_DEEP")}
-                  />
-                  <StatCard
-                    title="Inventory Value"
-                    value="$450k"
-                    change="Stable"
-                    icon={ShoppingBag}
-                    colorClass="text-blue-500"
-                    onClick={() => setInternalView("OPS_DEEP")}
-                  />
-                  <StatCard
-                    title="Supplier Health"
-                    value="92/100"
-                    change="Good"
-                    icon={ShieldCheck}
-                    colorClass="text-cyan-500"
-                    onClick={() => setInternalView("OPS_DEEP")}
-                  />
-                </>
-              )}
-            </div>
-
-            {/* Main Chart */}
-            <div
-              className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-cyan-500/50 transition-colors"
-              onClick={() => {
-                if (activeTab === "EXECUTIVE" || activeTab === "SALES")
-                  setInternalView("FINANCE_DEEP");
-                if (activeTab === "HR") setInternalView("HR_DEEP");
-                if (activeTab === "OPS") setInternalView("OPS_DEEP");
-              }}
-            >
-              <div className="flex justify-between items-center mb-6">
-                <h3 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  {activeTab === "EXECUTIVE"
-                    ? "Revenue Forecast & Trajectory"
-                    : activeTab === "HR"
-                      ? "Hiring Funnel Efficiency"
-                      : activeTab === "SALES"
-                        ? "Sales Pipeline Velocity"
-                        : "Operational Load"}
-                  <ArrowUpRight size={16} className="opacity-50" />
-                </h3>
-                <div className="flex gap-2">
-                  <span className="flex items-center gap-1 text-[10px] uppercase font-bold text-slate-400">
-                    <div className="w-2 h-2 rounded-full bg-blue-500"></div>{" "}
-                    Actual
-                  </span>
-                  <span className="flex items-center gap-1 text-[10px] uppercase font-bold text-slate-400">
-                    <div className="w-2 h-2 rounded-full bg-cyan-400"></div>{" "}
-                    Forecast
-                  </span>
-                </div>
-              </div>
-
-              <div className="h-[300px] w-full pointer-events-none">
-                <ResponsiveContainer width="100%" height="100%">
-                  {activeTab === "EXECUTIVE" ? (
-                    <ComposedChart data={revenueForecastData}>
-                      <defs>
-                        <linearGradient
-                          id="colorRevenue"
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="1"
-                        >
-                          <stop
-                            offset="5%"
-                            stopColor="#3b82f6"
-                            stopOpacity={0.3}
-                          />
-                          <stop
-                            offset="95%"
-                            stopColor="#3b82f6"
-                            stopOpacity={0}
-                          />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke={chartGridColor}
-                        vertical={false}
-                      />
-                      <XAxis dataKey="name" stroke={chartTextColor} />
-                      <YAxis stroke={chartTextColor} />
-                      <Area
-                        type="monotone"
-                        dataKey="actual"
-                        stroke="#3b82f6"
-                        strokeWidth={3}
-                        fillOpacity={1}
-                        fill="url(#colorRevenue)"
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="forecast"
-                        stroke="#22d3ee"
-                        strokeWidth={2}
-                        strokeDasharray="5 5"
-                        dot={{ r: 4 }}
-                      />
-                    </ComposedChart>
-                  ) : activeTab === "HR" ? (
-                    <BarChart data={hiringFunnelData} layout="vertical">
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke={chartGridColor}
-                        horizontal={false}
-                      />
-                      <XAxis type="number" stroke={chartTextColor} />
-                      <YAxis
-                        dataKey="stage"
-                        type="category"
-                        stroke={chartTextColor}
-                        width={80}
-                      />
-                      <Bar
-                        dataKey="candidates"
-                        fill="#8b5cf6"
-                        radius={[0, 4, 4, 0]}
-                        barSize={30}
-                      >
-                        {hiringFunnelData.map((entry, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fillOpacity={1 - index * 0.15}
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  ) : (
-                    // Default/Sales Placeholder Chart
-                    <AreaChart data={revenueForecastData}>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        stroke={chartGridColor}
-                        vertical={false}
-                      />
-                      <XAxis dataKey="name" stroke={chartTextColor} />
-                      <YAxis stroke={chartTextColor} />
-                      <Area
-                        type="monotone"
-                        dataKey="actual"
-                        stroke="#10b981"
-                        fill="#10b981"
-                        fillOpacity={0.2}
-                      />
-                    </AreaChart>
-                  )}
-                </ResponsiveContainer>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Action Center (Span 1) */}
-          <div className="space-y-6">
-            {/* Manager Action Center */}
-            <div className="glass-panel rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-              <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 flex justify-between items-center">
-                <h3 className="font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                  <AlertTriangle size={16} className="text-orange-500" /> {t('executive_dashboard.action_center')}
-                </h3>
-                <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  4 {t('executive_dashboard.urgent')}
-                </span>
-              </div>
-
-              <div className="max-h-[400px] overflow-y-auto">
-                <ActionRow
-                  id="ACT-001"
-                  title="Contract Approval #402"
-                  desc="Dijlah Catering - $45k Value"
-                  severity="high"
-                  action="Review"
-                />
-                <ActionRow
-                  id="ACT-002"
-                  title="Sr. Engineer Candidate"
-                  desc="Waiting for final offer approval"
-                  severity="high"
-                  action="Decide"
-                />
-                <ActionRow
-                  id="ACT-005"
-                  title="Approve Leave: Yasmin R."
-                  desc="June 12 Summer Sick Leave request"
-                  severity="high"
-                  action="Approve"
-                />
-                <ActionRow
-                  id="ACT-003"
-                  title="Export Compliance"
-                  desc="Docs missing for Shipment #99"
-                  severity="medium"
-                  action="Upload"
-                />
-                <ActionRow
-                  id="ACT-004"
-                  title="Low Stock Warning"
-                  desc="Safety Vests below threshold"
-                  severity="low"
-                  action="Restock"
-                />
-              </div>
-              <div className="p-3 text-center border-t border-slate-100 dark:border-slate-800">
-                <button className="text-xs font-bold text-slate-500 hover:text-cyan-500 transition-colors">
-                  VIEW ALL TASKS
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Links / Tools */}
-            <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
-              <h3 className="font-bold text-slate-800 dark:text-white mb-4">
-                Management Tools
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => setInternalView("TOOLS_REPORTS")}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-cyan-50 dark:hover:bg-cyan-900/20 text-center transition-colors group"
-                >
-                  <FileText
-                    size={20}
-                    className="mx-auto mb-2 text-slate-400 group-hover:text-cyan-500"
-                  />
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                    Reports
-                  </span>
-                </button>
-                <button
-                  onClick={() => setInternalView("TOOLS_TEAM")}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-purple-50 dark:hover:bg-purple-900/20 text-center transition-colors group"
-                >
-                  <Users
-                    size={20}
-                    className="mx-auto mb-2 text-slate-400 group-hover:text-purple-500"
-                  />
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                    Team
-                  </span>
-                </button>
-                <button
-                  onClick={() => setInternalView("TOOLS_PAYROLL")}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-green-50 dark:hover:bg-green-900/20 text-center transition-colors group"
-                >
-                  <DollarSign
-                    size={20}
-                    className="mx-auto mb-2 text-slate-400 group-hover:text-green-500"
-                  />
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                    Payroll
-                  </span>
-                </button>
-                <button
-                  onClick={() => setInternalView("TOOLS_AUDIT")}
-                  className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-orange-50 dark:hover:bg-orange-900/20 text-center transition-colors group"
-                >
-                  <ShieldCheck
-                    size={20}
-                    className="mx-auto mb-2 text-slate-400 group-hover:text-orange-500"
-                  />
-                  <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                    Audit
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     );
+  };
+
+  const renderExecutiveDeepDive = (view: DashboardView) => {
+    switch (view) {
+      case "HR_DEEP":
+        return renderHRDeepDive();
+      case "SALES_DEEP":
+        return renderSalesDeepDive();
+      case "FINANCE_DEEP":
+        return renderFinanceDeepDive();
+      case "OPS_DEEP":
+        return renderOpsDeepDive();
+      case "ACTION_DEEP":
+        return renderActionDeepDive();
+      case "AI_REPORT":
+        return renderAIReport();
+      default:
+        return null;
+    }
   };
 
   const renderContent = () => {
     switch (userRole) {
       // ---------------- COMPANY VIEW (NEW) ----------------
       case "COMPANY":
-        switch (internalView) {
-          case "HR_DEEP":
-            return renderHRDeepDive();
-          case "SALES_DEEP":
-            return renderSalesDeepDive();
-          case "FINANCE_DEEP":
-            return renderFinanceDeepDive();
-          case "OPS_DEEP":
-            return renderOpsDeepDive();
-          case "ACTION_DEEP":
-            return renderActionDeepDive();
-          case "AI_REPORT":
-            return renderAIReport();
-          case "TOOLS_REPORTS":
-            return renderToolsDeepDive("REPORTS");
-          case "TOOLS_TEAM":
-            return renderToolsDeepDive("TEAM");
-          case "TOOLS_PAYROLL":
-            return renderToolsDeepDive("PAYROLL");
-          case "TOOLS_AUDIT":
-            return renderToolsDeepDive("AUDIT");
-          default:
-            return renderOverview();
-        }
+        return (
+          <ExecutiveDashboard
+            lang={lang}
+            internalView={internalView}
+            setInternalView={setInternalView}
+            onNavigate={onNavigate}
+            showToast={showToast}
+            chartGridColor={chartGridColor}
+            chartTextColor={chartTextColor}
+            renderDeepDive={renderExecutiveDeepDive}
+          />
+        );
 
       // ---------------- SHOP OWNER VIEW ----------------
       case "SHOP_OWNER":
@@ -2174,7 +1547,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           </h2>
           <p className="text-slate-500 dark:text-slate-400 font-medium">
             {userRole === "COMPANY"
-              ? (lang === 'ar' ? "نظام دعم اتخاذ القرار وتتبع المؤشرات للمنشآت الكبرى." : "Enterprise Decision Support System")
+              ? (lang === 'ar' ? "نظرة شاملة على التوظيف والكفاءات والمشاريع في منصتك." : "A complete overview of hiring, talent, and projects on your platform.")
               : (lang === 'ar' ? "مرحباً بعودتك مجدداً. إليك لمحة عامة وشاملة لنشاطك اليوم." : "Welcome back. Here is your ecosystem overview.")}
           </p>
         </div>

@@ -6,7 +6,7 @@ import { Project, Proposal, Milestone } from '../../lib/mock-data/freelanceMarke
 import { MOCK_FREELANCERS } from '../../lib/mock-data/freelancers';
 import FreelancersListView from './FreelancersListView';
 
-const CompanyProjectMarketPanel: React.FC = () => {
+const CompanyProjectMarketPanel: React.FC<{ onFreelancerSelect: (id: string) => void }> = ({ onFreelancerSelect }) => {
   const { lang } = useTranslationStore();
   const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   const { projects, postProject } = useFreelanceStore();
@@ -82,7 +82,8 @@ const CompanyProjectMarketPanel: React.FC = () => {
     return (
       <CompanyProjectDetail 
         projectId={activeProjectId} 
-        onBack={() => setActiveProjectId(null)} 
+        onBack={() => setActiveProjectId(null)}
+        onFreelancerSelect={onFreelancerSelect}
       />
     );
   }
@@ -132,7 +133,7 @@ const CompanyProjectMarketPanel: React.FC = () => {
       </div>
 
       {activeTab === 'freelancers' ? (
-        <FreelancersListView role="company" />
+        <FreelancersListView role="company" onFreelancerSelect={onFreelancerSelect} />
       ) : (
         <div className="space-y-6 animate-fade-in">
           
@@ -337,9 +338,12 @@ const CompanyProjectMarketPanel: React.FC = () => {
 interface DetailProps {
   projectId: string;
   onBack: () => void;
+  onFreelancerSelect: (id: string) => void;
 }
 
-const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack }) => {
+const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack, onFreelancerSelect }) => {
+  const { lang } = useTranslationStore();
+  const t = (ar: string, en: string) => lang === 'ar' ? ar : en;
   const { projects, advanceMilestone, addMilestone, submitReview, acceptProposal, rejectProposal } = useFreelanceStore();
   const project = projects.find(p => p.id === projectId);
 
@@ -635,10 +639,10 @@ const CompanyProjectDetail: React.FC<DetailProps> = ({ projectId, onBack }) => {
 
                       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-101 dark:border-slate-850 pt-3">
                         <button
-                          onClick={() => setSelectedFreelancerId(isExpanded ? null : proposal.freelancerId)}
-                          className="px-3.5 py-1.5 text-xs text-slate-505 dark:text-slate-400 hover:text-cyan-500 font-bold"
+                          onClick={() => onFreelancerSelect(proposal.freelancerId)}
+                          className="px-3.5 py-1.5 text-xs text-slate-505 dark:text-slate-400 hover:text-[#22B8C4] font-bold"
                         >
-                          {isExpanded ? 'Close Specialist Profile' : 'View Mini Profile'}
+                          {t('عرض الملف الكامل', 'View Full Profile')}
                         </button>
 
                         {project.status === 'open' && (

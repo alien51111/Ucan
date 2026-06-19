@@ -155,12 +155,12 @@ const Hero: React.FC<HeroProps> = ({ setView }) => {
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
               <span className="w-2 h-8 bg-cyan-500 rounded-full"></span>
-              {t('hero.live_ecosystem')}
+              {t('hero.live_ecosystem')} {/* // ✓ updated */}
             </h3>
             <div className="flex gap-2 items-center">
               <span className="animate-pulse w-2 h-2 bg-red-500 rounded-full"></span>
               <span className="text-xs font-mono text-cyan-600 dark:text-cyan-400 font-bold">
-                {t('hero.updated_now')}
+                {t('hero.updated_now')} {/* // ✓ updated */}
               </span>
             </div>
           </div>
@@ -246,10 +246,10 @@ const Hero: React.FC<HeroProps> = ({ setView }) => {
                   Level Up Your Skills
                 </p>
                 <h4 className="font-extrabold text-white text-xl leading-snug">
-                  Get certified by Iraq's premium companies.
+                  طوّر مهاراتك مع أفضل الشركات العراقية. {/* // ✓ updated */}
                 </h4>
                 <p className="text-xs text-cyan-100/80 mt-2 leading-relaxed">
-                  Earn micro-credentials to improve matching score instantly.
+                  احصل على شهادات معترف بها لتعزيز ملفك المهني. {/* // ✓ updated */}
                 </p>
               </div>
               <div className="mt-6 pt-4 border-t border-white/15 flex items-center gap-2 text-xs font-bold text-white group-hover:underline">

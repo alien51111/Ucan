@@ -27,6 +27,7 @@ export interface JobListing {
   id: string;
   title: string;
   company: string;
+  companyId?: string;
   location: string;
   salary: string;
   type: 'Full-time' | 'Part-time' | 'Contract' | 'Freelance';
@@ -67,7 +68,8 @@ export enum ViewState {
   TRAINING_COURSE = 'TRAINING_COURSE',
   TRAINING_MY_LEARNING = 'TRAINING_MY_LEARNING',
   FREELANCE = 'FREELANCE',
-  COMPANY_PAGE = 'COMPANY_PAGE'
+  COMPANY_PAGE = 'COMPANY_PAGE',
+  FREELANCER_PROFILE = 'FREELANCER_PROFILE'
 }
 
 export interface ChatMessage {

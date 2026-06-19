@@ -21,6 +21,7 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
 
   const showDashboard = !['GUEST'].includes(userRole);
   const showHR = userRole === 'COMPANY';
+  const showFreelance = userRole !== 'JOB_HUNTER';
 
   // Active items only after removing Services, Market, Scan, and AI Chat
   const allItems = [
@@ -28,7 +29,7 @@ const Navbar: React.FC<NavbarProps> = ({ currentView, setView, isDarkMode, toggl
     { id: ViewState.JOBS, label: t('common.jobs'), icon: Briefcase, show: true, path: '/jobs' },
     { id: ViewState.BLOG, label: t('common.news'), icon: BookOpen, show: true, path: '/news' },
     { id: ViewState.TRAINING_CATALOG, label: t('common.academy'), icon: GraduationCap, show: true, path: '/training' },
-    { id: ViewState.FREELANCE, label: t('common.freelance'), icon: PenTool, show: true, path: '/freelance' },
+    { id: ViewState.FREELANCE, label: t('common.freelance'), icon: PenTool, show: showFreelance, path: '/freelance' },
     { id: ViewState.DASHBOARD, label: t('common.dashboard'), icon: BarChart3, show: showDashboard, path: '/dashboard' },
     { id: ViewState.HR_SYSTEM, label: t('common.hr_system'), icon: Building2, show: showHR, path: '/company/hr' },
   ];
