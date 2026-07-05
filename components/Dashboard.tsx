@@ -61,6 +61,7 @@ import {
   ExecutiveDashboard,
   ExecutiveDashboardView,
 } from "./dashboard/ExecutiveDashboard";
+import { UpgradeButton } from "./subscription/UpgradeButton";
 
 interface DashboardProps {
   isDarkMode: boolean;
@@ -234,6 +235,7 @@ const CandidateDashboard: React.FC<{
   const { t, lang } = useTranslationStore();
   const [pdfDownloaded, setPdfDownloaded] = useState(false);
   const [enrolledCourse, setEnrolledCourse] = useState<string | null>(null);
+  const [planUpdatedToast, setPlanUpdatedToast] = useState(false);
 
   const score = draftProfile.completionScore;
   const isProfileEmpty = draftProfile.fullName.trim() === "";
@@ -310,6 +312,12 @@ const CandidateDashboard: React.FC<{
             <span>{t("dashboard.enrolling_course", { name: enrolledCourse })}</span>
           </div>
         )}
+        {planUpdatedToast && (
+          <div className="bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60 p-4 rounded-xl flex items-center gap-2 mb-2 font-medium">
+            <CheckCircle size={16} />
+            <span>{t("dashboard.plan_updated_toast")}</span>
+          </div>
+        )}
         {/* Main Status Cards */}
         <div className="glass-panel p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden bg-gradient-to-r from-slate-900/5 via-cyan-950/5 to-transparent">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
@@ -325,19 +333,27 @@ const CandidateDashboard: React.FC<{
               </h3>
             </div>
 
-            <button
-              onClick={() =>
-                onNavigate?.(
-                  isProfileEmpty
-                    ? ViewState.PROFILE_SETUP
-                    : ViewState.PROFILE_EDIT,
-                )
-              }
-              className="px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500 hover:bg-cyan-400 text-white flex items-center gap-1 shadow-md border border-cyan-450 active:scale-95 transition-all self-stretch md:self-auto text-center justify-center font-sans whitespace-nowrap cursor-pointer"
-            >
-              <PenTool size={13} />
-              {isProfileEmpty ? t("dashboard.btn_start_wizard") : t("dashboard.btn_edit_cv")}
-            </button>
+            <div className="flex flex-col gap-3 self-stretch md:self-auto w-full md:w-auto min-w-[180px]">
+              <button
+                onClick={() =>
+                  onNavigate?.(
+                    isProfileEmpty
+                      ? ViewState.PROFILE_SETUP
+                      : ViewState.PROFILE_EDIT,
+                  )
+                }
+                className="w-full px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-cyan-500 hover:bg-cyan-400 text-white flex items-center justify-center gap-1 shadow-md border border-cyan-450 active:scale-95 transition-all text-center font-sans whitespace-nowrap cursor-pointer"
+              >
+                <PenTool size={13} />
+                {isProfileEmpty ? t("dashboard.btn_start_wizard") : t("dashboard.btn_edit_cv")}
+              </button>
+              <UpgradeButton
+                onPlanUpdated={() => {
+                  setPlanUpdatedToast(true);
+                  setTimeout(() => setPlanUpdatedToast(false), 4000);
+                }}
+              />
+            </div>
           </div>
 
           {/* Visual Percentage Progress line gauge */}

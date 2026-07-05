@@ -130,7 +130,20 @@
     "active_views": "3 Active",
     "academic_recommendations": "Training Academy Verified",
     "upgrade_match": "Improve your MATCH INDEX by acquiring verified micro-credentials on the UCAN Training Academy.",
-    "enrolling_course": "Enrolling in {name} micro-credential!"
+    "enrolling_course": "Enrolling in {name} micro-credential!",
+    "plan_updated_toast": "Plan updated (mock)"
+  },
+  "subscription": {
+    "upgrade_to_pro": "⚡ UPGRADE TO PRO",
+    "choose_plan": "Choose Your Plan",
+    "choose_pro": "Choose Pro",
+    "choose_pro_plus": "Choose Pro+",
+    "includes_all_pro": "All Pro features, plus:",
+    "footer_note": "Cancel anytime. Prices in USD.",
+    "close": "Close",
+    "pro_active": "PRO ACTIVE ⚡",
+    "pro_plus_active": "PRO+ ACTIVE ⚡",
+    "manage_plan": "Manage Plan"
   },
   "hr_system": {
     "workspace_title": "HR Workspace & Careers Hub",

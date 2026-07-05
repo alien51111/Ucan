@@ -166,7 +166,20 @@
     "active_views": "3 نشط الآن",
     "academic_recommendations": "أكاديمية يوكان التدريبية المعتمدة",
     "upgrade_match": "حسّن مؤشر المطابقة والقبول الخاص بك عن طريق الحصول على شهادات مصغرة معتمدة من أكاديمية UCAN.",
-    "enrolling_course": "جاري التسجيل في شهادة {name}!"
+    "enrolling_course": "جاري التسجيل في شهادة {name}!",
+    "plan_updated_toast": "تم تحديث الخطة (تجريبي)"
+  },
+  "subscription": {
+    "upgrade_to_pro": "⚡ الترقية إلى برو",
+    "choose_plan": "اختر خطتك",
+    "choose_pro": "اختر برو",
+    "choose_pro_plus": "اختر برو+",
+    "includes_all_pro": "جميع ميزات برو، بالإضافة إلى:",
+    "footer_note": "يمكنك الإلغاء في أي وقت. الأسعار بالدولار الأمريكي.",
+    "close": "إغلاق",
+    "pro_active": "برو نشط ⚡",
+    "pro_plus_active": "برو+ نشط ⚡",
+    "manage_plan": "إدارة الخطة"
   },
   "hr_system": {
     "workspace_title": "مساحة عمل الموارد البشرية والتوظيف",
