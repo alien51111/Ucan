@@ -9,7 +9,9 @@ interface UpgradeButtonProps {
 }
 
 const secondaryGoldClass =
-  'w-full px-4 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#F5B942] to-[#E8992E] text-[#0F172A] flex items-center justify-center gap-1 shadow-sm border border-[#E8992E]/30 font-sans whitespace-nowrap opacity-85 hover:opacity-100 transition-all';
+  'inline-flex w-fit px-5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#F5B942] to-[#E8992E] text-[#0F172A] items-center justify-center gap-1.5 shadow-sm border border-[#E8992E]/30 font-sans whitespace-nowrap opacity-85 hover:opacity-100 transition-all';
+
+const goldZapClass = 'text-[#C47A10] fill-[#E8992E] shrink-0';
 
 export const UpgradeButton: React.FC<UpgradeButtonProps> = ({ onPlanUpdated }) => {
   const { t } = useTranslationStore();
@@ -39,7 +41,7 @@ export const UpgradeButton: React.FC<UpgradeButtonProps> = ({ onPlanUpdated }) =
       <>
         <div className="flex flex-col items-center gap-1 w-full">
           <div className={`${secondaryGoldClass} cursor-default`}>
-            <Zap size={11} className="fill-[#0F172A]" />
+            <Zap size={11} className={goldZapClass} />
             {activeLabel}
           </div>
           <button
@@ -57,14 +59,16 @@ export const UpgradeButton: React.FC<UpgradeButtonProps> = ({ onPlanUpdated }) =
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsModalOpen(true)}
-        className={`${secondaryGoldClass} hover:from-[#F7C55A] hover:to-[#ECA840] hover:shadow-[0_0_16px_rgba(245,185,66,0.2)] active:scale-95 cursor-pointer`}
-      >
-        <Zap size={11} className="fill-[#0F172A]" />
-        {t('subscription.upgrade_to_pro')}
-      </button>
+      <div className="flex justify-center w-full">
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className={`${secondaryGoldClass} hover:from-[#F7C55A] hover:to-[#ECA840] hover:shadow-[0_0_16px_rgba(245,185,66,0.2)] active:scale-95 cursor-pointer`}
+        >
+          <Zap size={11} className={goldZapClass} />
+          {t('subscription.upgrade_to_pro')}
+        </button>
+      </div>
       {modal}
     </>
   );

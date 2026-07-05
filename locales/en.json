@@ -134,15 +134,15 @@
     "plan_updated_toast": "Plan updated (mock)"
   },
   "subscription": {
-    "upgrade_to_pro": "⚡ UPGRADE TO PRO",
+    "upgrade_to_pro": "UPGRADE TO PRO",
     "choose_plan": "Choose Your Plan",
     "choose_pro": "Choose Pro",
     "choose_pro_plus": "Choose Pro+",
     "includes_all_pro": "All Pro features, plus:",
     "footer_note": "Cancel anytime. Prices in USD.",
     "close": "Close",
-    "pro_active": "PRO ACTIVE ⚡",
-    "pro_plus_active": "PRO+ ACTIVE ⚡",
+    "pro_active": "PRO ACTIVE",
+    "pro_plus_active": "PRO+ ACTIVE",
     "manage_plan": "Manage Plan"
   },
   "hr_system": {
